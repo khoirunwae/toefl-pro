@@ -801,7 +801,10 @@
           <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
             <div class="flex flex-wrap items-center gap-2" id="quiz-filter-tabs">
               <button data-qfilter="all" class="qfilter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition">
-                📚 Semua Paket Soal (17 Paket • 532 Soal)
+                📚 Semua Paket Soal (21 Paket • 562 Soal)
+              </button>
+              <button data-qfilter="listening-all" class="qfilter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                🎧 Paket Listening (4 Paket • 30 Soal)
               </button>
               <button data-qfilter="structure-all" class="qfilter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
                 🏛️ Paket Semua Skill: Structure (7 Paket • 190 Soal)
@@ -10616,7 +10619,62 @@
       }
     ];
 
+    const LISTENING_QUIZ_SETS = (() => {
+      const bank = (window.TOEFLListeningData && Array.isArray(window.TOEFLListeningData.BANK)) ? window.TOEFLListeningData.BANK : [];
+      const mapLis = (arr) => arr.map((item) => ({
+        ...item,
+        type: "listening"
+      }));
+      return [
+        {
+          id: "listening-full-30",
+          category: "All-Part Audio (ITP)",
+          filterGroup: "listening-all",
+          section: "Listening",
+          title: "Listening Comprehension Complete Practice — 30 Soal",
+          subtitle: "Latihan audio menyeluruh mencakup Part A (Short Dialogues), Part B (Longer Conversations), dan Part C (Academic Talks).",
+          recommendedMinutes: 25,
+          skillRange: "Listening Part A, B & C",
+          questions: mapLis(bank)
+        },
+        {
+          id: "listening-part-a",
+          category: "Focused Audio Drill",
+          filterGroup: "listening-all",
+          section: "Listening",
+          title: "Listening Part A: Short Dialogues Drill (18 Soal)",
+          subtitle: "Fokus pembicara kedua, sinonim, kalimat negatif, double negative, saran, dan idiom kampus.",
+          recommendedMinutes: 12,
+          skillRange: "Listening Skills 1–17 (Part A)",
+          questions: mapLis(bank.filter(q => q.part === "Part A"))
+        },
+        {
+          id: "listening-part-b",
+          category: "Focused Audio Drill",
+          filterGroup: "listening-all",
+          section: "Listening",
+          title: "Listening Part B: Longer Conversations (6 Soal)",
+          subtitle: "Latihan menangkap topik utama, detail berurutan, dan rencana tindakan pada percakapan panjang.",
+          recommendedMinutes: 6,
+          skillRange: "Listening Skills 18–22 (Part B)",
+          questions: mapLis(bank.filter(q => q.part === "Part B"))
+        },
+        {
+          id: "listening-part-c",
+          category: "Focused Audio Drill",
+          filterGroup: "listening-all",
+          section: "Listening",
+          title: "Listening Part C: Academic Talks & Lectures (6 Soal)",
+          subtitle: "Latihan kuliah akademik singkat untuk menguasai Main Idea, sebab-akibat, dan prediksi lanjutan.",
+          recommendedMinutes: 7,
+          skillRange: "Listening Skills 23–27 (Part C)",
+          questions: mapLis(bank.filter(q => q.part === "Part C"))
+        }
+      ];
+    })();
+
     const QUIZ_SETS = [
+      ...LISTENING_QUIZ_SETS,
       ...ALL_SKILL_STRUCTURE_SETS,
       ...ALL_SKILL_READING_SETS,
       ...FOCUSED_QUIZ_SETS
@@ -10672,6 +10730,8 @@
 
     // Paket latihan yang terbuka di Mode Demo Tanpa Login (bagian awal dari setiap kategori)
     const DEMO_UNLOCKED_QUIZ_IDS = new Set([
+      "listening-full-30",
+      "listening-part-a",
       "quick-diagnostic-12",
       "custom-weak-drill",
       "struct-pretest-paper",
@@ -13069,7 +13129,7 @@
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               <div class="flex items-center gap-1.5">
                 <span class="px-2.5 py-1 rounded-md text-xs font-extrabold ${
-                  set.section === "Structure" ? "bg-indigo-100 text-indigo-800" : "bg-emerald-100 text-emerald-800"
+                  set.section === "Listening" ? "bg-sky-100 text-sky-800" : set.section === "Structure" ? "bg-indigo-100 text-indigo-800" : "bg-emerald-100 text-emerald-800"
                 }">${set.section}</span>
                 ${
                   set.category
@@ -13149,6 +13209,8 @@
       state.userAnswers = {};
       state.checkedQuestions = {};
       state.flaggedQuestions = {};
+      state.playedAudioQuestions = {};
+      if (window.TOEFLListening) window.TOEFLListening.stopAudio();
 
       document.getElementById("exercise-launcher").classList.add("hidden");
       document.getElementById("exercise-results").classList.add("hidden");
@@ -13207,8 +13269,13 @@
       const isFlagged = !!state.flaggedQuestions[q.id];
       const isCheckedInPractice = state.selectedMode === "practice" && !!state.checkedQuestions[q.id];
 
+      if (window.TOEFLListening) window.TOEFLListening.stopAudio();
+      const isListeningQ = q.type === "listening";
+      const isListeningLockedPlay = isListeningQ && state.selectedMode === "exam" && state.playedAudioQuestions && !!state.playedAudioQuestions[q.id];
       const typeLabel =
-        q.type === "structure"
+        isListeningQ
+          ? `Listening Comprehension (${q.part || "Audio"})`
+          : q.type === "structure"
           ? "Structure (Sentence Completion)"
           : q.type === "written_expression"
           ? "Written Expression (Pilih Bagian Bergaris Bawah yang SALAH)"
@@ -13234,6 +13301,23 @@
             ${isFlagged ? "🚩 Ditandai Ragu-ragu" : "🏳️ Tandai Ragu-ragu"}
           </button>
         </div>
+
+        <!-- Optional Listening Audio Player Box -->
+        ${
+          isListeningQ
+            ? `<div class="p-4 rounded-xl bg-sky-50 border border-sky-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="space-y-0.5">
+                  <p class="text-xs font-extrabold text-sky-950">🎧 Audio Soal #${qNum}${q.groupTitle ? " • " + escapeHtml(q.groupTitle) : ""}</p>
+                  <p id="runner-lis-status" class="text-[11px] text-sky-800">${isListeningLockedPlay ? "Rekaman sudah diputar (Mode Simulasi: maks. 1× putar)." : (state.selectedMode === "exam" ? "Mode Simulasi: klik Putar Audio (hanya 1× putar, tidak bisa mundur)." : "Mode Latihan: kamu bisa memutar ulang audio kapan saja.")}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="btn-runner-play-audio" type="button" ${isListeningLockedPlay ? "disabled" : ""} class="px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm transition ${isListeningLockedPlay ? "bg-slate-200 text-slate-500 cursor-not-allowed" : "bg-sky-600 hover:bg-sky-700 text-white"}">${isListeningLockedPlay ? "🔒 Sudah Diputar (1/1)" : "▶ Putar Audio"}</button>
+                  ${state.selectedMode === "practice" ? `<button id="btn-runner-stop-audio" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">⏹ Stop</button>` : ""}
+                </div>
+              </div>
+              ${isCheckedInPractice && Array.isArray(q.script) ? `<div class="p-3.5 rounded-xl bg-white border border-sky-200 text-xs space-y-1 text-slate-700"><p class="font-extrabold text-sky-900 mb-1">📝 Transkrip Audio:</p>${q.script.map(s => `<p><strong class="text-indigo-700">${escapeHtml(s.speaker)}:</strong> ${escapeHtml(s.text)}</p>`).join("")}</div>` : ""}`
+            : ""
+        }
 
         <!-- Optional Reading Passage Box -->
         ${
@@ -13312,8 +13396,8 @@
 
         <!-- Footer Controls -->
         <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
-          <button id="btn-prev-q" ${state.currentQuestionIndex === 0 ? "disabled" : ""} class="px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40">
-            ← Soal Sebelumnya
+          <button id="btn-prev-q" ${(state.currentQuestionIndex === 0 || (isListeningQ && state.selectedMode === "exam")) ? "disabled" : ""} class="px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">
+            ${(isListeningQ && state.selectedMode === "exam") ? "🔒 Tidak Bisa Mundur" : "← Soal Sebelumnya"}
           </button>
 
           <div class="flex items-center gap-2">
@@ -13346,6 +13430,38 @@
           renderRunnerNav();
         });
       });
+
+      // Listening audio player handler
+      const btnRunnerPlay = document.getElementById("btn-runner-play-audio");
+      const btnRunnerStop = document.getElementById("btn-runner-stop-audio");
+      const runnerLisStatus = document.getElementById("runner-lis-status");
+      if (btnRunnerPlay && window.TOEFLListening) {
+        btnRunnerPlay.addEventListener("click", () => {
+          if (state.selectedMode === "exam") {
+            if (state.playedAudioQuestions && state.playedAudioQuestions[q.id]) return;
+            state.playedAudioQuestions = state.playedAudioQuestions || {};
+            state.playedAudioQuestions[q.id] = true;
+            btnRunnerPlay.disabled = true;
+            btnRunnerPlay.className = "px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm bg-slate-200 text-slate-500 cursor-not-allowed";
+            btnRunnerPlay.textContent = "🔊 Sedang Diputar...";
+          }
+          window.TOEFLListening.playItem(q, {
+            rate: 1.0,
+            onSpeakerChange: (spk) => { if (runnerLisStatus && spk) runnerLisStatus.textContent = `Sedang berbicara: ${spk}...`; },
+            onEnd: () => {
+              if (state.selectedMode === "exam") btnRunnerPlay.textContent = "🔒 Sudah Diputar (1/1)";
+              if (runnerLisStatus) runnerLisStatus.textContent = "Audio selesai diputar.";
+            },
+            onError: (m) => { if (runnerLisStatus) runnerLisStatus.textContent = m; }
+          });
+        });
+      }
+      if (btnRunnerStop && window.TOEFLListening) {
+        btnRunnerStop.addEventListener("click", () => {
+          window.TOEFLListening.stopAudio();
+          if (runnerLisStatus) runnerLisStatus.textContent = "Pemutaran dihentikan.";
+        });
+      }
 
       // Flag handler
       const flagBtn = document.getElementById("btn-flag-question");
