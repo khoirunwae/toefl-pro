@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sertifikat Resmi TOEFL ITP Prediction</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="./js/supabase-config.js"></script>
+  <script src="./js/cloud-sync.js"></script>
+  <script src="./js/certificate-engine.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: A4 landscape; margin: 0; }
+    body { font-family: "Inter", sans-serif; }
+    .cert-serif { font-family: "Playfair Display", Georgia, serif; }
+    .cert-sheet {
+      width: 297mm;
+      min-height: 210mm;
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      position: relative;
+      box-sizing: border-box;
+    }
+    @media print {
+      body { background: #ffffff !important; margin: 0; padding: 0; }
+      .no-print { display: none !important; }
+      .cert-sheet { box-shadow: none !important; margin: 0 !important; width: 297mm; height: 210mm; page-break-after: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-slate-200 min-h-screen py-6 px-4 flex flex-col items-center">
+  <!-- TOP ACTION BAR (HIDDEN ON PRINT) -->
+  <div class="no-print w-full max-w-5xl mb-4 flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+    <div>
+      <h1 class="text-sm font-extrabold text-slate-900">Sertifikat Resmi TOEFL ITP Prediction</h1>
+      <p id="cert-bar-sub" class="text-xs text-slate-500">Memuat data sertifikat...</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="./index.html" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">← Kembali</a>
+      <a id="btn-open-verify" href="./verify.html" target="_blank" class="hidden px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">🔍 Cek Verifikasi Publik</a>
+      <button id="btn-print-pdf" type="button" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">🖨️ Cetak / Simpan PDF</button>
+    </div>
+  </div>
+
+  <!-- ERROR / LOCKED STATE -->
+  <div id="cert-error-box" class="hidden max-w-lg bg-white rounded-2xl border border-slate-200 p-8 shadow-sm text-center space-y-3 mt-10">
+    <div class="text-4xl">🔒</div>
+    <h2 id="cert-err-title" class="text-lg font-extrabold text-slate-900">Sertifikat Belum Aktif</h2>
+    <p id="cert-err-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+    <a href="./index.html" class="inline-block mt-2 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Kembali ke Aplikasi</a>
+  </div>
+
+  <!-- LANDSCAPE A4 CERTIFICATE -->
+  <div id="cert-canvas" class="hidden cert-sheet shadow-2xl p-8 flex flex-col justify-between overflow-hidden">
+    <!-- Decorative Outer & Inner Academic Border -->
+    <div class="absolute inset-4 border-4 border-double border-indigo-900 pointer-events-none"></div>
+    <div class="absolute inset-6 border border-amber-500/80 pointer-events-none"></div>
+
+    <!-- Header -->
+    <div class="relative z-10 text-center pt-5 space-y-1.5">
+      <p id="c-org-name" class="text-xs font-extrabold uppercase tracking-[0.28em] text-indigo-800">TOEFL PREP INDONESIA</p>
+      <p id="c-org-sub" class="text-[11px] text-slate-500 tracking-wide">Language Assessment &amp; E-Learning Center</p>
+      <h2 class="cert-serif text-4xl font-extrabold text-slate-900 tracking-wide pt-2">CERTIFICATE OF ACHIEVEMENT</h2>
+      <p class="text-xs font-bold uppercase tracking-[0.2em] text-amber-700">TOEFL ITP® Prediction Score Report</p>
+    </div>
+
+    <!-- Body: Participant & Score Table -->
+    <div class="relative z-10 text-center px-12 space-y-4">
+      <p class="text-sm text-slate-600">This is to certify that</p>
+      <h3 id="c-participant" class="cert-serif text-4xl font-extrabold text-indigo-950 border-b-2 border-amber-400 inline-block pb-1.5 px-8">Participant Name</h3>
+      <p class="text-xs text-slate-600 max-w-2xl mx-auto">has successfully completed the standardized three-section TOEFL ITP Prediction Test (Listening Comprehension, Structure &amp; Written Expression, and Reading Comprehension) with the following official converted scores:</p>
+
+      <div class="grid grid-cols-4 gap-4 max-w-3xl mx-auto pt-2">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Section 1: Listening</p>
+          <p id="c-s1" class="text-2xl font-black text-slate-900 mt-1">54</p>
+          <p class="text-[10px] text-slate-400">Scale 24 – 68</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Section 2: Structure</p>
+          <p id="c-s2" class="text-2xl font-black text-slate-900 mt-1">54</p>
+          <p class="text-[10px] text-slate-400">Scale 20 – 68</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Section 3: Reading</p>
+          <p id="c-s3" class="text-2xl font-black text-slate-900 mt-1">54</p>
+          <p class="text-[10px] text-slate-400">Scale 21 – 67</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-indigo-950 text-white border-2 border-amber-400">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Total Score</p>
+          <p id="c-total" class="text-3xl font-black mt-0.5">540</p>
+          <p id="c-cefr" class="text-[10px] font-bold text-amber-200">CEFR Level B1</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer: Date/Serial, Signature, QR Verification -->
+    <div class="relative z-10 px-12 pb-5 grid grid-cols-3 items-end gap-6">
+      <div class="text-left text-xs space-y-1">
+        <p class="text-slate-500">Certificate Number:</p>
+        <p id="c-serial" class="font-mono font-extrabold text-indigo-900 text-sm">TOEFL-ITP-2026-000000</p>
+        <p class="text-slate-500 pt-1">Date of Issue:</p>
+        <p id="c-date" class="font-bold text-slate-800">-</p>
+      </div>
+
+      <div class="text-center">
+        <div class="w-48 mx-auto border-b border-slate-400 pb-6 mb-1.5">
+          <span class="cert-serif italic text-xl text-indigo-900/80">Verified Digital Signature</span>
+        </div>
+        <p id="c-signer-name" class="text-xs font-extrabold text-slate-900">Program Director</p>
+        <p id="c-signer-title" class="text-[11px] text-slate-500">Lead Assessor</p>
+      </div>
+
+      <div class="flex flex-col items-end">
+        <div id="c-qrcode" class="p-1.5 bg-white border border-slate-300 rounded-lg"></div>
+        <p class="text-[10px] text-slate-500 mt-1 text-right">Scan QR untuk verifikasi keaslian</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", async () => {
+      const params = new URLSearchParams(window.location.search);
+      const certNo = (params.get("no") || "").trim();
+      const errBox = document.getElementById("cert-error-box");
+      const errTitle = document.getElementById("cert-err-title");
+      const errDesc = document.getElementById("cert-err-desc");
+      const barSub = document.getElementById("cert-bar-sub");
+
+      function showErr(title, desc) {
+        errTitle.textContent = title;
+        errDesc.textContent = desc;
+        errBox.classList.remove("hidden");
+        barSub.textContent = title;
+      }
+
+      if (!certNo) {
+        showErr("Nomor Sertifikat Tidak Ditemukan", "Pastikan tautan menyertakan parameter ?no=TOEFL-ITP-...");
+        return;
+      }
+
+      const cert = await window.TOEFLCertificates.getCertificateByNumber(certNo);
+      if (!cert) {
+        showErr("Data Sertifikat Tidak Ditemukan", `Sertifikat dengan nomor ${certNo} tidak ditemukan di sistem.`);
+        return;
+      }
+
+      if (cert.status !== "paid") {
+        showErr(
+          "Sertifikat Masih Terkunci",
+          `Sertifikat ${certNo} berstatus "${cert.status}". Selesaikan pembayaran dan tunggu verifikasi Admin untuk membuka fitur cetak PDF.`
+        );
+        return;
+      }
+
+      const cfg = window.TOEFLCertificates.getCertConfig();
+      document.getElementById("c-org-name").textContent = cfg.ORG_NAME;
+      document.getElementById("c-org-sub").textContent = cfg.ORG_SUBTITLE;
+      document.getElementById("c-signer-name").textContent = cfg.SIGNER_NAME;
+      document.getElementById("c-signer-title").textContent = cfg.SIGNER_TITLE;
+
+      document.getElementById("c-participant").textContent = cert.participant_name;
+      document.getElementById("c-s1").textContent = String(cert.listening_score);
+      document.getElementById("c-s2").textContent = String(cert.structure_score);
+      document.getElementById("c-s3").textContent = String(cert.reading_score);
+      document.getElementById("c-total").textContent = String(cert.total_score);
+      document.getElementById("c-cefr").textContent = `CEFR Level ${cert.cefr_level}`;
+      document.getElementById("c-serial").textContent = cert.certificate_number;
+      document.getElementById("c-date").textContent = new Date(cert.issued_at || Date.now()).toLocaleDateString("id-ID", {
+        day: "numeric", month: "long", year: "numeric"
+      });
+
+      const verifyUrl = `${window.location.origin}${window.location.pathname.replace(/certificate\.html.*$/i, "verify.html")}?no=${encodeURIComponent(cert.certificate_number)}`;
+      const qrEl = document.getElementById("c-qrcode");
+      if (qrEl && typeof QRCode !== "undefined") {
+        new QRCode(qrEl, {
+          text: verifyUrl,
+          width: 84,
+          height: 84,
+          colorDark: "#1e1b4b",
+          colorLight: "#ffffff"
+        });
+      }
+
+      document.getElementById("cert-canvas").classList.remove("hidden");
+      const btnPrint = document.getElementById("btn-print-pdf");
+      const btnVerify = document.getElementById("btn-open-verify");
+      btnPrint.classList.remove("hidden");
+      btnVerify.classList.remove("hidden");
+      btnVerify.href = `./verify.html?no=${encodeURIComponent(cert.certificate_number)}`;
+      barSub.textContent = `No. Seri ${cert.certificate_number} • Siap dicetak sebagai PDF (Landscape A4)`;
+
+      btnPrint.addEventListener("click", () => window.print());
+    });
+  </script>
+</body>
+</html>

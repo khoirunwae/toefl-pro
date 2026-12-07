@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — TOEFL Prep Platform</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/supabase-config.js"></script>
+  <script src="./js/toefl-scoring.js"></script>
+  <script src="./js/cloud-sync.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen font-sans">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-sm">TP</div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold text-slate-900">Admin Dashboard — TOEFL Prep</h1>
+          <p class="text-[11px] text-slate-500">Manajemen Peserta, Riwayat Skor &amp; Verifikasi Sertifikat</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./verify.html" target="_blank" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">🔍 Cek Sertifikat</a>
+        <a href="./index.html" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">← Aplikasi Utama</a>
+        <button id="btn-admin-logout" class="hidden px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 transition">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <!-- STATUS / GATE -->
+    <div id="admin-gate" class="max-w-lg mx-auto bg-white rounded-2xl border border-slate-200 p-6 shadow-sm text-center space-y-4">
+      <div id="gate-icon" class="text-3xl">⏳</div>
+      <h2 id="gate-title" class="text-lg font-extrabold text-slate-900">Memeriksa Akses Admin...</h2>
+      <p id="gate-desc" class="text-sm text-slate-600">Menghubungkan ke Supabase Auth untuk memverifikasi peran akun Anda.</p>
+      <div id="gate-actions" class="hidden pt-2 flex justify-center gap-2">
+        <a href="./index.html" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Masuk di Halaman Utama</a>
+      </div>
+    </div>
+
+    <!-- DASHBOARD CONTENT -->
+    <div id="admin-content" class="hidden space-y-6">
+      <!-- KPI CARDS -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Total Peserta Terdaftar</p>
+          <p id="kpi-users" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Total Sesi Latihan / Ujian</p>
+          <p id="kpi-attempts" class="text-3xl font-extrabold text-indigo-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Order Sertifikat Menunggu</p>
+          <p id="kpi-pending" class="text-3xl font-extrabold text-amber-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">Sertifikat Resmi Terbit</p>
+          <p id="kpi-paid-certs" class="text-3xl font-extrabold text-emerald-600 mt-1">0</p>
+        </div>
+      </section>
+
+      <!-- TAB SWITCHER + EXPORT -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex bg-white p-1 rounded-xl border border-slate-200 shadow-sm flex-wrap">
+          <button id="tab-orders" class="px-4 py-2 rounded-lg text-xs font-extrabold bg-indigo-600 text-white">Verifikasi Sertifikat</button>
+          <button id="tab-attempts" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">Riwayat Skor</button>
+          <button id="tab-users" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">Daftar Peserta</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="admin-search" type="text" placeholder="Cari nama, email, no. sertifikat..." class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs w-64 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button id="btn-export-csv" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">Unduh CSV Skor</button>
+          <button id="btn-refresh" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">Refresh</button>
+        </div>
+      </div>
+
+      <!-- TABLE: CERTIFICATE ORDERS (FASE 3) -->
+      <section id="panel-orders" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-4 py-3">Tanggal</th>
+                <th class="px-4 py-3">Peserta &amp; No. Sertifikat</th>
+                <th class="px-4 py-3">Skor TOEFL</th>
+                <th class="px-4 py-3">Nominal &amp; Pembayaran</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Aksi Admin</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-orders" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TABLE: ATTEMPTS -->
+      <section id="panel-attempts" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-4 py-3">Tanggal</th>
+                <th class="px-4 py-3">Peserta</th>
+                <th class="px-4 py-3">Paket / Modul</th>
+                <th class="px-4 py-3">Seksi</th>
+                <th class="px-4 py-3">Mode</th>
+                <th class="px-4 py-3">Benar</th>
+                <th class="px-4 py-3">Skor Konversi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-attempts" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TABLE: USERS -->
+      <section id="panel-users" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-4 py-3">Nama Lengkap</th>
+                <th class="px-4 py-3">Email</th>
+                <th class="px-4 py-3">Peran</th>
+                <th class="px-4 py-3">Tanggal Daftar</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-users" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    let allProfiles = [];
+    let allAttempts = [];
+    let allOrders = [];
+    let currentAdminUser = null;
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "-";
+      try {
+        return new Date(iso).toLocaleString("id-ID", {
+          day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+        });
+      } catch (e) {
+        return iso;
+      }
+    }
+
+    function showGate(icon, title, desc, showActions) {
+      document.getElementById("admin-gate").classList.remove("hidden");
+      document.getElementById("admin-content").classList.add("hidden");
+      document.getElementById("gate-icon").textContent = icon;
+      document.getElementById("gate-title").textContent = title;
+      document.getElementById("gate-desc").textContent = desc;
+      document.getElementById("gate-actions").classList.toggle("hidden", !showActions);
+    }
+
+    async function loadAdminData() {
+      const sb = window.TOEFLCloud.getClient();
+      const [profRes, attRes, ordRes, certRes] = await Promise.all([
+        sb.from("profiles").select("*").order("created_at", { ascending: false }),
+        sb.from("exam_attempts").select("*, profiles(full_name, email)").order("created_at", { ascending: false }).limit(200),
+        sb.from("certificate_orders").select("*, certificates(*), profiles:user_id(full_name, email)").order("created_at", { ascending: false }).limit(200),
+        sb.from("certificates").select("id, status").eq("status", "paid")
+      ]);
+
+      allProfiles = Array.isArray(profRes.data) ? profRes.data : [];
+      allAttempts = Array.isArray(attRes.data) ? attRes.data : [];
+      allOrders = Array.isArray(ordRes.data) ? ordRes.data : [];
+      const paidCerts = Array.isArray(certRes.data) ? certRes.data.length : 0;
+      const pendingOrders = allOrders.filter((o) => o.payment_status === "pending").length;
+
+      document.getElementById("kpi-users").textContent = String(allProfiles.length);
+      document.getElementById("kpi-attempts").textContent = String(allAttempts.length);
+      document.getElementById("kpi-pending").textContent = String(pendingOrders);
+      document.getElementById("kpi-paid-certs").textContent = String(paidCerts);
+
+      renderTables();
+    }
+
+    async function handleOrderDecision(orderId, certId, decision) {
+      const sb = window.TOEFLCloud.getClient();
+      const nowIso = new Date().toISOString();
+
+      await sb.from("certificate_orders").update({
+        payment_status: decision === "approve" ? "verified" : "rejected",
+        verified_by: currentAdminUser ? currentAdminUser.id : null,
+        verified_at: nowIso
+      }).eq("id", orderId);
+
+      if (decision === "approve" && certId) {
+        await sb.from("certificates").update({
+          status: "paid",
+          issued_at: nowIso
+        }).eq("id", certId);
+      }
+
+      await loadAdminData();
+    }
+
+    function renderTables() {
+      const q = (document.getElementById("admin-search").value || "").trim().toLowerCase();
+
+      // Orders Table
+      const filteredOrders = allOrders.filter((o) => {
+        const cert = o.certificates || {};
+        const prof = o.profiles || {};
+        return !q || `${cert.participant_name} ${cert.certificate_number} ${prof.email} ${o.payment_note} ${o.payment_status}`.toLowerCase().includes(q);
+      });
+
+      const tbodyOrd = document.getElementById("tbody-orders");
+      tbodyOrd.innerHTML = filteredOrders.length
+        ? filteredOrders.map((o) => {
+          const cert = o.certificates || {};
+          const prof = o.profiles || {};
+          const badge = o.payment_status === "verified"
+            ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Terverifikasi</span>`
+            : (o.payment_status === "rejected"
+              ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">Ditolak</span>`
+              : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Menunggu</span>`);
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 text-slate-500 whitespace-nowrap">${escapeHtml(formatDate(o.created_at))}</td>
+              <td class="px-4 py-3">
+                <div class="font-bold text-slate-900">${escapeHtml(cert.participant_name || prof.full_name || "-")}</div>
+                <div class="text-[11px] font-mono text-indigo-700">${escapeHtml(cert.certificate_number || "-")}</div>
+                <div class="text-[10px] text-slate-400">${escapeHtml(prof.email || "")}</div>
+              </td>
+              <td class="px-4 py-3 font-extrabold text-slate-900">
+                ${cert.total_score || "-"} <span class="text-[10px] font-bold text-slate-500">(${escapeHtml(cert.cefr_level || "")})</span>
+              </td>
+              <td class="px-4 py-3">
+                <div class="font-bold text-slate-800">Rp ${Number(o.amount_idr || 0).toLocaleString("id-ID")} • ${escapeHtml(o.payment_method)}</div>
+                <div class="text-[11px] text-slate-600">${escapeHtml(o.payment_note || "-")}</div>
+                ${o.payment_proof_url ? `<a href="${escapeHtml(o.payment_proof_url)}" target="_blank" class="text-[11px] font-bold text-indigo-600 hover:underline">Lihat Bukti Transfer ↗</a>` : ""}
+              </td>
+              <td class="px-4 py-3">${badge}</td>
+              <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+                ${o.payment_status === "pending" ? `
+                  <button data-approve-order="${o.id}" data-cert-id="${o.certificate_id}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition">✓ Setujui</button>
+                  <button data-reject-order="${o.id}" data-cert-id="${o.certificate_id}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] transition">✕ Tolak</button>
+                ` : (cert.certificate_number ? `
+                  <a href="./certificate.html?no=${encodeURIComponent(cert.certificate_number)}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px]">Lihat PDF</a>
+                ` : "")}
+              </td>
+            </tr>
+          `;
+        }).join("")
+        : `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada pengajuan pembayaran sertifikat.</td></tr>`;
+
+      tbodyOrd.querySelectorAll("[data-approve-order]").forEach((btn) => {
+        btn.onclick = () => {
+          if (confirm("Setujui pembayaran dan terbitkan sertifikat PDF resmi untuk peserta ini?")) {
+            handleOrderDecision(btn.getAttribute("data-approve-order"), btn.getAttribute("data-cert-id"), "approve");
+          }
+        };
+      });
+      tbodyOrd.querySelectorAll("[data-reject-order]").forEach((btn) => {
+        btn.onclick = () => {
+          if (confirm("Tolak konfirmasi pembayaran ini?")) {
+            handleOrderDecision(btn.getAttribute("data-reject-order"), btn.getAttribute("data-cert-id"), "reject");
+          }
+        };
+      });
+
+      // Attempts Table
+      const filteredAttempts = allAttempts.filter((a) => {
+        const name = (a.profiles && a.profiles.full_name) || "";
+        const email = (a.profiles && a.profiles.email) || "";
+        return !q || `${name} ${email} ${a.title} ${a.section}`.toLowerCase().includes(q);
+      });
+
+      const tbodyAtt = document.getElementById("tbody-attempts");
+      tbodyAtt.innerHTML = filteredAttempts.length
+        ? filteredAttempts.map((a) => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 text-slate-500 whitespace-nowrap">${escapeHtml(formatDate(a.created_at))}</td>
+            <td class="px-4 py-3">
+              <div class="font-bold text-slate-900">${escapeHtml(a.profiles ? a.profiles.full_name : "-")}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(a.profiles ? a.profiles.email : "")}</div>
+            </td>
+            <td class="px-4 py-3 font-medium text-slate-800">${escapeHtml(a.title)}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold">${escapeHtml(a.section)}</span></td>
+            <td class="px-4 py-3 capitalize text-slate-600">${escapeHtml(a.mode)}</td>
+            <td class="px-4 py-3 font-semibold">${a.raw_correct}/${a.total_questions} (${a.accuracy_pct}%)</td>
+            <td class="px-4 py-3 font-extrabold text-emerald-700">${a.total_toefl_score ? a.total_toefl_score + " (Total)" : a.converted_score + " / 68"}</td>
+          </tr>`).join("")
+        : `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Belum ada riwayat skor peserta.</td></tr>`;
+
+      // Users Table
+      const filteredUsers = allProfiles.filter((u) => {
+        return !q || `${u.full_name} ${u.email} ${u.role}`.toLowerCase().includes(q);
+      });
+
+      const tbodyUsers = document.getElementById("tbody-users");
+      tbodyUsers.innerHTML = filteredUsers.length
+        ? filteredUsers.map((u) => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-bold text-slate-900">${escapeHtml(u.full_name)}</td>
+            <td class="px-4 py-3 text-slate-600">${escapeHtml(u.email)}</td>
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded font-bold ${u.role === "admin" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700"}">${escapeHtml(u.role)}</span>
+            </td>
+            <td class="px-4 py-3 text-slate-500">${escapeHtml(formatDate(u.created_at))}</td>
+          </tr>`).join("")
+        : `<tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">Belum ada peserta terdaftar.</td></tr>`;
+    }
+
+    function switchAdminTab(tab) {
+      ["orders", "attempts", "users"].forEach((t) => {
+        document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`tab-${t}`).className = t === tab
+          ? "px-4 py-2 rounded-lg text-xs font-extrabold bg-indigo-600 text-white"
+          : "px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900";
+      });
+    }
+
+    function exportCsv() {
+      const rows = [["Tanggal", "Nama", "Email", "Paket", "Seksi", "Mode", "Benar", "Total Soal", "Akurasi %", "Skor Konversi"]];
+      allAttempts.forEach((a) => {
+        rows.push([
+          a.created_at || "",
+          (a.profiles && a.profiles.full_name) || "",
+          (a.profiles && a.profiles.email) || "",
+          a.title || "",
+          a.section || "",
+          a.mode || "",
+          a.raw_correct,
+          a.total_questions,
+          a.accuracy_pct,
+          a.total_toefl_score || a.converted_score
+        ]);
+      });
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, "\"\"")}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `rekap-skor-toefl-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      if (!window.TOEFLCloud || !window.TOEFLCloud.isConfigured()) {
+        showGate(
+          "⚙️",
+          "Supabase Belum Dikonfigurasi",
+          "Isi SUPABASE_URL dan SUPABASE_ANON_KEY pada file js/supabase-config.js terlebih dahulu agar halaman Admin dapat terhubung ke database.",
+          true
+        );
+        return;
+      }
+
+      const user = await window.TOEFLCloud.getCurrentSessionUser();
+      if (!user) {
+        showGate(
+          "🔒",
+          "Silakan Masuk Terlebih Dahulu",
+          "Anda perlu login menggunakan akun Admin di halaman utama sebelum membuka dashboard ini.",
+          true
+        );
+        return;
+      }
+
+      if (user.role !== "admin") {
+        showGate(
+          "⛔",
+          "Akses Ditolak (Khusus Admin)",
+          `Akun ${user.email} terdaftar sebagai peserta biasa. Untuk menjadikannya admin, jalankan perintah SQL UPDATE profiles SET role = 'admin' di Supabase SQL Editor.`,
+          true
+        );
+        return;
+      }
+
+      currentAdminUser = user;
+      document.getElementById("admin-gate").classList.add("hidden");
+      document.getElementById("admin-content").classList.remove("hidden");
+      document.getElementById("btn-admin-logout").classList.remove("hidden");
+      await loadAdminData();
+
+      document.getElementById("tab-orders").addEventListener("click", () => switchAdminTab("orders"));
+      document.getElementById("tab-attempts").addEventListener("click", () => switchAdminTab("attempts"));
+      document.getElementById("tab-users").addEventListener("click", () => switchAdminTab("users"));
+      document.getElementById("admin-search").addEventListener("input", renderTables);
+      document.getElementById("btn-refresh").addEventListener("click", loadAdminData);
+      document.getElementById("btn-export-csv").addEventListener("click", exportCsv);
+      document.getElementById("btn-admin-logout").addEventListener("click", async () => {
+        await window.TOEFLCloud.signOut();
+        window.location.href = "./index.html";
+      });
+    });
+  </script>
+</body>
+</html>

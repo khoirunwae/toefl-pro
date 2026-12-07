@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verifikasi Keaslian Sertifikat TOEFL ITP</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/supabase-config.js"></script>
+  <script src="./js/cloud-sync.js"></script>
+  <script src="./js/certificate-engine.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col items-center justify-center p-4">
+  <div class="max-w-xl w-full bg-white rounded-2xl border border-slate-200 shadow-lg p-6 sm:p-8 space-y-6">
+    <div class="text-center space-y-1.5">
+      <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">🛡️ Verifikasi Sertifikat Resmi</span>
+      <h1 class="text-2xl font-extrabold text-slate-900">Cek Keaslian Sertifikat TOEFL ITP</h1>
+      <p class="text-xs text-slate-500">Masukkan nomor seri sertifikat atau pindai QR Code pada lembar sertifikat.</p>
+    </div>
+
+    <form id="form-verify-cert" class="flex gap-2">
+      <input id="input-cert-no" type="text" placeholder="Contoh: TOEFL-ITP-2026-123456" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none" required />
+      <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-sm transition">Cek</button>
+    </form>
+
+    <div id="verify-result" class="hidden"></div>
+
+    <div class="pt-3 border-t border-slate-100 text-center">
+      <a href="./index.html" class="text-xs font-bold text-indigo-600 hover:underline">← Kembali ke Platform TOEFL Prep</a>
+    </div>
+  </div>
+
+  <script>
+    function esc(str) {
+      return String(str || "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    async function runVerify(certNo) {
+      const box = document.getElementById("verify-result");
+      box.classList.remove("hidden");
+      box.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">⏳ Memeriksa nomor seri <strong>${esc(certNo)}</strong>...</div>`;
+
+      const cert = await window.TOEFLCertificates.getCertificateByNumber(certNo);
+      if (!cert || cert.status !== "paid") {
+        box.innerHTML = `
+          <div class="p-5 rounded-xl bg-rose-50 border border-rose-200 text-center space-y-1.5">
+            <p class="text-2xl">❌</p>
+            <p class="text-sm font-extrabold text-rose-900">Sertifikat Tidak Ditemukan atau Belum Aktif</p>
+            <p class="text-xs text-rose-700">Nomor seri <span class="font-mono font-bold">${esc(certNo)}</span> tidak terdaftar sebagai sertifikat terverifikasi di sistem kami.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const issued = new Date(cert.issued_at || Date.now()).toLocaleDateString("id-ID", {
+        day: "numeric", month: "long", year: "numeric"
+      });
+      box.innerHTML = `
+        <div class="p-5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0">✓</div>
+            <div>
+              <p class="text-sm font-extrabold text-emerald-900">SERTIFIKAT ASLI &amp; TERVERIFIKASI</p>
+              <p class="text-xs text-emerald-700 font-mono">${esc(cert.certificate_number)}</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-emerald-200 p-4 space-y-2 text-xs">
+            <div class="flex justify-between"><span class="text-slate-500">Nama Peserta</span><strong class="text-slate-900">${esc(cert.participant_name)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Tanggal Terbit</span><strong class="text-slate-900">${esc(issued)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Section 1 (Listening)</span><strong>${cert.listening_score} / 68</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Section 2 (Structure)</span><strong>${cert.structure_score} / 68</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Section 3 (Reading)</span><strong>${cert.reading_score} / 67</strong></div>
+            <div class="flex justify-between pt-2 border-t border-slate-100 text-sm">
+              <span class="font-bold text-slate-700">Total Skor TOEFL ITP</span>
+              <strong class="text-indigo-700 font-black">${cert.total_score} (CEFR ${esc(cert.cefr_level)})</strong>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("form-verify-cert");
+      const input = document.getElementById("input-cert-no");
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = input.value.trim();
+        if (val) runVerify(val);
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const qNo = (params.get("no") || "").trim();
+      if (qNo) {
+        input.value = qNo;
+        runVerify(qNo);
+      }
+    });
+  </script>
+</body>
+</html>
