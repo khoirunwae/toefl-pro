@@ -1,7 +1,9 @@
 // ============================================================================
-// FULL TOEFL ITP 3-SECTION EXAM SIMULATION ENGINE (FASE 2)
-// Section 1: Listening (Audio 1x Putar) -> Section 2: Structure -> Section 3: Reading
-// Skor Akhir menggunakan Tabel Konversi Resmi TOEFL ITP (310 - 677) + CEFR
+// FULL TOEFL ITP 3-SECTION EXAM SIMULATION ENGINE (UPGRADED CBT EXAM LAYOUT)
+// - Layout Ujian CBT Profesional (Header 3 Seksi, Progress Bar, Sidebar Navigator)
+// - Section 1 Listening: STRICT FORWARD-ONLY (Tidak Bisa Mundur) + Audio 1x Putar
+// - Section 2 Structure & Section 3 Reading: Fitur Bendera Ragu-Ragu (Flagging)
+// - Skor Akhir Resmi TOEFL ITP (310 - 677) + CEFR + Sertifikat PDF ber-QR
 // ============================================================================
 
 (function (global) {
@@ -14,6 +16,7 @@
     qIndex: 0,
     sections: [],
     answers: {}, // { qId: optionIndex }
+    flagged: {}, // { qId: true } -> bendera ragu-ragu
     playedOnce: {}, // { qId: true } -> strict 1x play lock in exam mode
     remainingSec: 0,
     timerHandle: null,
@@ -54,18 +57,21 @@
       return [
         {
           key: "Listening",
+          shortLabel: "1. Listening",
           title: "Section 1: Listening Comprehension (Mini)",
           minutes: 8,
           questions: lisBank.slice(0, 10)
         },
         {
           key: "Structure",
+          shortLabel: "2. Structure",
           title: "Section 2: Structure & Written Expression (Mini)",
           minutes: 7,
           questions: structQs.slice(0, 10)
         },
         {
           key: "Reading",
+          shortLabel: "3. Reading",
           title: "Section 3: Reading Comprehension (Mini)",
           minutes: 15,
           questions: readQs.slice(0, 15)
@@ -76,18 +82,21 @@
     return [
       {
         key: "Listening",
+        shortLabel: "1. Listening",
         title: "Section 1: Listening Comprehension",
         minutes: 25,
         questions: lisBank
       },
       {
         key: "Structure",
+        shortLabel: "2. Structure",
         title: "Section 2: Structure & Written Expression",
         minutes: 25,
         questions: structQs
       },
       {
         key: "Reading",
+        shortLabel: "3. Reading",
         title: "Section 3: Reading Comprehension",
         minutes: 55,
         questions: readQs
@@ -104,6 +113,7 @@
     sim.sectionIndex = 0;
     sim.qIndex = 0;
     sim.answers = {};
+    sim.flagged = {};
     sim.playedOnce = {};
     sim.resultSummary = null;
     sim.activeCertRecord = null;
@@ -124,7 +134,7 @@
       if (timerEl) {
         timerEl.textContent = formatMMSS(sim.remainingSec);
         if (sim.remainingSec <= 60) {
-          timerEl.classList.add("text-rose-600");
+          timerEl.classList.add("text-rose-400", "animate-pulse");
         }
       }
       if (sim.remainingSec <= 0) {
@@ -197,7 +207,6 @@
     };
     sim.phase = "result";
 
-    // Simpan ke riwayat lokal & Supabase Cloud via TOEFLAppBridge
     if (global.TOEFLAppBridge && typeof global.TOEFLAppBridge.saveSimulationResult === "function") {
       global.TOEFLAppBridge.saveSimulationResult({
         setId: sim.preset === "mini" ? "full-sim-mini" : "full-sim-itp",
@@ -243,9 +252,9 @@
     return `
       <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
         <div class="max-w-2xl">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">🏆 TOEFL ITP Prediction Test • 3 Seksi Standar</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">Simulasi Ujian TOEFL ITP Lengkap</h2>
-          <p class="text-sm text-slate-600 mt-2 leading-relaxed">Uji kesiapanmu dengan alur standar TOEFL ITP: <strong>Section 1 Listening</strong> (audio hanya 1× putar), <strong>Section 2 Structure &amp; Written Expression</strong>, dan <strong>Section 3 Reading Comprehension</strong>. Skor akhir dihitung memakai tabel konversi resmi skala <strong>310 – 677</strong>.</p>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">🏆 TOEFL ITP Prediction Test • CBT Exam Environment</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">Simulasi Ujian TOEFL ITP Standar</h2>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">Dirancang menyerupai ruang ujian CBT TOEFL asli: <strong>Section 1 Listening</strong> hanya bisa maju (tidak bisa kembali ke soal sebelumnya) dengan audio 1× putar, sedangkan <strong>Section 2 Structure</strong> dan <strong>Section 3 Reading</strong> dilengkapi fitur <strong>Bendera Ragu-Ragu (🚩)</strong> untuk meninjau soal sebelum waktu habis.</p>
         </div>
 
         <!-- AUDIO CHECK -->
@@ -264,14 +273,14 @@
           <div class="p-5 rounded-2xl border-2 border-indigo-200 bg-indigo-50/40 flex flex-col justify-between space-y-4">
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-bold">Rekomendasi Resmi</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-bold">Standar Resmi</span>
                 <span class="text-xs font-bold text-indigo-700">~105 Menit</span>
               </div>
               <h3 class="text-lg font-extrabold text-slate-900">Simulasi Standar Penuh (3 Seksi)</h3>
               <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4">
-                <li><strong>Section 1 Listening:</strong> 30 soal audio (terkalibrasi skala 50) • 25 menit</li>
-                <li><strong>Section 2 Structure:</strong> 40 soal resmi • 25 menit</li>
-                <li><strong>Section 3 Reading:</strong> 50 soal (5 wacana penuh) • 55 menit</li>
+                <li><strong>Section 1 Listening:</strong> 30 soal audio (1× putar, tidak bisa mundur) • 25 menit</li>
+                <li><strong>Section 2 Structure:</strong> 40 soal resmi (bisa tandai ragu-ragu) • 25 menit</li>
+                <li><strong>Section 3 Reading:</strong> 50 soal / 5 wacana penuh (bisa tandai ragu-ragu) • 55 menit</li>
               </ul>
             </div>
             <button id="btn-start-sim-full" type="button" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-sm transition">
@@ -287,7 +296,7 @@
               </div>
               <h3 class="text-lg font-extrabold text-slate-900">Simulasi Mini TOEFL ITP (3 Seksi)</h3>
               <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4">
-                <li><strong>Section 1 Listening:</strong> 10 soal audio • 8 menit</li>
+                <li><strong>Section 1 Listening:</strong> 10 soal audio (1× putar, tidak bisa mundur) • 8 menit</li>
                 <li><strong>Section 2 Structure:</strong> 10 soal • 7 menit</li>
                 <li><strong>Section 3 Reading:</strong> 15 soal • 15 menit</li>
               </ul>
@@ -299,8 +308,76 @@
         </div>
 
         <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1">
-          <p class="font-extrabold">📌 Aturan Simulasi Standar:</p>
-          <p>1. Audio pada Section 1 Listening hanya dapat diputar <strong>1 kali per soal</strong> tanpa transkrip. 2. Setelah berpindah ke seksi berikutnya, kamu tidak dapat kembali ke seksi sebelumnya. 3. Hasil simulasi otomatis tersimpan ke akunmu.</p>
+          <p class="font-extrabold">📌 Tata Tertib Ujian TOEFL ITP:</p>
+          <p>1. Pada <strong>Section 1 Listening</strong>, audio hanya diputar <strong>1 kali</strong> dan kamu <strong>tidak bisa kembali ke soal sebelumnya</strong>. 2. Pada <strong>Structure &amp; Reading</strong>, gunakan tombol <strong>🚩 Tandai Ragu-Ragu</strong> untuk menandai soal yang ingin dicek ulang di panel nomor soal. 3. Setelah pindah seksi, kamu tidak bisa kembali ke seksi sebelumnya.</p>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderNavigatorPanel(sec, isListening) {
+    const answeredCount = sec.questions.filter((item) => sim.answers[item.id] !== undefined).length;
+    const flaggedCount = sec.questions.filter((item) => !!sim.flagged[item.id]).length;
+    const unansweredCount = sec.questions.length - answeredCount;
+
+    return `
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+          <p class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Navigator Soal</p>
+          <span class="text-[11px] font-bold text-slate-500">${answeredCount}/${sec.questions.length}</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 text-center text-[10px] font-bold">
+          <div class="p-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <div class="text-sm font-black">${answeredCount}</div>Dijawab
+          </div>
+          <div class="p-1.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-200">
+            <div class="text-sm font-black">${flaggedCount}</div>🚩 Ragu
+          </div>
+          <div class="p-1.5 rounded-lg bg-slate-100 text-slate-600 border border-slate-200">
+            <div class="text-sm font-black">${unansweredCount}</div>Kosong
+          </div>
+        </div>
+
+        ${isListening ? `
+          <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-[11px] text-sky-900 leading-snug">
+            🔒 <strong>Aturan Listening TOEFL:</strong> Soal berjalan satu arah (tidak bisa klik mundur atau lompat nomor).
+          </div>
+        ` : `
+          <p class="text-[11px] text-slate-500">Klik nomor soal untuk melompat atau meninjau soal bertanda bendera kuning.</p>
+        `}
+
+        <div class="grid grid-cols-5 gap-1.5 max-h-72 overflow-y-auto pr-0.5">
+          ${sec.questions.map((item, idx) => {
+            const isCur = idx === sim.qIndex;
+            const isAns = sim.answers[item.id] !== undefined;
+            const isFlag = !!sim.flagged[item.id];
+            const isPast = idx < sim.qIndex;
+
+            let cls = "bg-slate-50 text-slate-600 border-slate-200 hover:border-indigo-400";
+            if (isCur) {
+              cls = "bg-indigo-600 text-white border-indigo-600 ring-2 ring-indigo-300";
+            } else if (isFlag) {
+              cls = "bg-amber-400 text-slate-950 border-amber-500 font-extrabold";
+            } else if (isAns) {
+              cls = "bg-emerald-100 text-emerald-900 border-emerald-300";
+            }
+
+            if (isListening) {
+              const lockCls = isCur
+                ? "bg-indigo-600 text-white border-indigo-600 ring-2 ring-indigo-300"
+                : isPast
+                ? (isAns ? "bg-emerald-50 text-emerald-700 border-emerald-200 opacity-75" : "bg-rose-50 text-rose-500 border-rose-200 opacity-75")
+                : "bg-slate-100 text-slate-400 border-slate-200 opacity-60";
+              return `<div class="h-8 rounded-lg border text-xs font-bold flex items-center justify-center cursor-not-allowed select-none ${lockCls}" title="${isPast ? "Sudah terlewati (terkunci)" : (isCur ? "Soal aktif" : "Belum dibuka")}">${idx + 1}</div>`;
+            }
+
+            return `
+              <button data-sim-jump="${idx}" type="button" class="relative h-8 rounded-lg border text-xs font-bold transition flex items-center justify-center ${cls}" title="${isFlag ? "Ditandai ragu-ragu" : (isAns ? "Sudah dijawab" : "Belum dijawab")}">
+                ${idx + 1}${isFlag ? `<span class="absolute -top-1 -right-1 text-[9px]">🚩</span>` : ""}
+              </button>
+            `;
+          }).join("")}
         </div>
       </div>
     `;
@@ -312,96 +389,155 @@
     const isListening = sec.key === "Listening";
     const isReading = sec.key === "Reading";
     const alreadyPlayed = !!sim.playedOnce[q.id];
+    const isFlagged = !!sim.flagged[q.id];
     const passageHtml = isReading && q.passageId && global.TOEFLAppBridge && global.TOEFLAppBridge.getPassageHtml
       ? global.TOEFLAppBridge.getPassageHtml(q.passageId)
       : "";
 
     const answeredInSec = sec.questions.filter((item) => sim.answers[item.id] !== undefined).length;
+    const progressPct = Math.round(((sim.qIndex + 1) / Math.max(1, sec.questions.length)) * 100);
 
     return `
       <div class="space-y-4">
-        <!-- EXAM TOP BAR -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold">${esc(sec.title)}</span>
-              <span class="text-xs font-bold text-slate-500">Soal ${sim.qIndex + 1} / ${sec.questions.length}</span>
+        <!-- OFFICIAL CBT EXAM DARK HEADER -->
+        <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-700 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${sim.sections.map((s, idx) => {
+                  let pill = "bg-slate-800 text-slate-400 border-slate-700";
+                  let icon = "🔒";
+                  if (idx < sim.sectionIndex) { pill = "bg-emerald-900/60 text-emerald-300 border-emerald-700"; icon = "✓"; }
+                  else if (idx === sim.sectionIndex) { pill = "bg-indigo-600 text-white border-indigo-400"; icon = "●"; }
+                  return `<span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${pill}">${icon} ${esc(s.shortLabel)}</span>`;
+                }).join("")}
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold text-white pt-0.5">${esc(sec.title)}</h3>
             </div>
-            <p class="text-[11px] text-slate-500 mt-1">Terjawab di seksi ini: <strong>${answeredInSec}/${sec.questions.length}</strong></p>
+
+            <div class="flex items-center gap-3">
+              <div class="px-4 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-center min-w-[96px]">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sisa Waktu</p>
+                <p id="sim-timer-display" class="text-lg font-black text-amber-300 font-mono">${formatMMSS(sim.remainingSec)}</p>
+              </div>
+              <button id="btn-sim-next-section" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow transition">
+                ${sim.sectionIndex < 2 ? "Selesai Seksi Ini →" : "Kumpulkan Ujian ✓"}
+              </button>
+            </div>
           </div>
 
-          <div class="flex items-center gap-3">
-            <div class="px-3.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-center">
-              <p class="text-[10px] font-bold uppercase text-slate-500">Sisa Waktu</p>
-              <p id="sim-timer-display" class="text-base font-extrabold text-slate-900 font-mono">${formatMMSS(sim.remainingSec)}</p>
+          <!-- Progress bar -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] text-slate-300 font-semibold">
+              <span>Soal ${sim.qIndex + 1} dari ${sec.questions.length}</span>
+              <span>Terjawab: ${answeredInSec}/${sec.questions.length}</span>
             </div>
-            <button id="btn-sim-next-section" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
-              ${sim.sectionIndex < 2 ? "Selesai Seksi Ini →" : "Akhiri &amp; Hitung Skor ✓"}
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-400 transition-all duration-300" style="width: ${progressPct}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAIN CBT WORKSPACE -->
+        ${isReading && passageHtml ? `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- Passage Column -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm max-h-[68vh] overflow-y-auto space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">${esc(q.passageTitle || "Reading Passage")}</p>
+                <span class="text-[10px] font-bold text-slate-400 uppercase">Official Text</span>
+              </div>
+              <div class="prose prose-sm max-w-none text-slate-800 leading-relaxed space-y-3 font-serif text-[15px]">${passageHtml}</div>
+            </div>
+
+            <!-- Question + Navigator Column -->
+            <div class="lg:col-span-6 space-y-4">
+              ${renderQuestionCard(sec, q, isListening, alreadyPlayed, isFlagged)}
+              ${renderNavigatorPanel(sec, isListening)}
+            </div>
+          </div>
+        ` : `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-8">
+              ${renderQuestionCard(sec, q, isListening, alreadyPlayed, isFlagged)}
+            </div>
+            <div class="lg:col-span-4">
+              ${renderNavigatorPanel(sec, isListening)}
+            </div>
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  function renderQuestionCard(sec, q, isListening, alreadyPlayed, isFlagged) {
+    return `
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <!-- Question Top Meta & Flag Button -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold">No. ${sim.qIndex + 1}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">${esc(isListening ? (q.part || "Listening") : sec.key)}</span>
+          </div>
+
+          ${!isListening ? `
+            <button id="btn-sim-flag-q" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition flex items-center gap-1.5 ${isFlagged ? "bg-amber-400 text-slate-950 border-amber-500 shadow-sm" : "bg-white hover:bg-amber-50 text-slate-600 border-slate-300"}">
+              <span>${isFlagged ? "🚩" : "🏳️"}</span>
+              <span>${isFlagged ? "Ditandai Ragu-Ragu" : "Tandai Ragu-Ragu"}</span>
+            </button>
+          ` : `
+            <span class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold">
+              🔒 Hanya Maju • Tidak Bisa Kembali
+            </span>
+          `}
+        </div>
+
+        <!-- Listening Audio Box -->
+        ${isListening ? `
+          <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <p class="text-xs font-extrabold text-sky-950">🎧 Rekaman Audio Soal #${sim.qIndex + 1}</p>
+              <p id="sim-lis-status" class="text-[11px] text-sky-800">
+                ${alreadyPlayed ? "Rekaman sudah diputar (batas resmi TOEFL: 1× putar)." : "Klik Putar Audio. Rekaman hanya bisa didengarkan 1 kali."}
+              </p>
+            </div>
+            <button id="btn-sim-play-audio" type="button" ${alreadyPlayed ? "disabled" : ""} class="px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-sm transition ${alreadyPlayed ? "bg-slate-200 text-slate-500 cursor-not-allowed" : "bg-sky-600 hover:bg-sky-700 text-white"}">
+              ${alreadyPlayed ? "🔒 Sudah Diputar (1/1)" : "▶ Putar Audio (1×)"}
             </button>
           </div>
+        ` : ""}
+
+        <!-- Prompt -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm sm:text-base font-bold text-slate-900 leading-relaxed">
+          ${q.promptHtml ? q.promptHtml : esc(q.prompt)}
         </div>
 
-        <!-- QUESTION AREA -->
-        <div class="grid grid-cols-1 ${isReading && passageHtml ? "lg:grid-cols-12" : ""} gap-4">
-          ${isReading && passageHtml ? `
-            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm max-h-[65vh] overflow-y-auto space-y-3">
-              <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">${esc(q.passageTitle || "Reading Passage")}</p>
-              <div class="prose prose-sm max-w-none text-slate-800 leading-relaxed space-y-3 font-serif">${passageHtml}</div>
-            </div>
-          ` : ""}
-
-          <div class="${isReading && passageHtml ? "lg:col-span-6" : ""} bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-            ${isListening ? `
-              <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p class="text-xs font-extrabold text-sky-900">🎧 Audio Soal #${sim.qIndex + 1} (${esc(q.part || "Listening")})</p>
-                  <p id="sim-lis-status" class="text-[11px] text-sky-800 mt-0.5">
-                    ${alreadyPlayed ? "Audio sudah diputar (aturan ujian TOEFL: maks. 1× putar)." : "Klik Putar Audio untuk mendengarkan rekaman (1× putar)."}
-                  </p>
-                </div>
-                <button id="btn-sim-play-audio" type="button" ${alreadyPlayed ? "disabled" : ""} class="px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm transition ${alreadyPlayed ? "bg-slate-200 text-slate-500 cursor-not-allowed" : "bg-sky-600 hover:bg-sky-700 text-white"}">
-                  ${alreadyPlayed ? "🔒 Sudah Diputar (1/1)" : "▶ Putar Audio (1×)"}
-                </button>
-              </div>
-            ` : ""}
-
-            <div class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">${esc(q.prompt)}</div>
-
-            <div class="space-y-2.5">
-              ${q.options.map((opt, idx) => {
-                const selected = sim.answers[q.id] === idx;
-                return `
-                  <button data-sim-opt="${idx}" type="button" class="w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm transition ${selected ? "bg-indigo-50 border-indigo-500 text-indigo-950 font-bold shadow-sm" : "bg-slate-50 border-slate-200 hover:border-indigo-300 text-slate-800"}">
-                    ${esc(opt)}
-                  </button>
-                `;
-              }).join("")}
-            </div>
-
-            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-              <button id="btn-sim-prev-q" type="button" ${sim.qIndex === 0 ? "disabled" : ""} class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${sim.qIndex === 0 ? "bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed" : "bg-white hover:bg-slate-100 text-slate-700 border-slate-300"}">
-                ← Sebelumnya
+        <!-- Options -->
+        <div class="space-y-2.5">
+          ${q.options.map((opt, idx) => {
+            const selected = sim.answers[q.id] === idx;
+            return `
+              <button data-sim-opt="${idx}" type="button" class="w-full text-left px-4 py-3.5 rounded-xl border text-xs sm:text-sm transition flex items-center gap-3 ${selected ? "bg-indigo-50 border-indigo-500 text-indigo-950 font-extrabold ring-2 ring-indigo-500/20" : "bg-white border-slate-300 hover:border-indigo-400 hover:bg-slate-50 text-slate-800"}">
+                <span class="w-5 h-5 rounded-full border flex items-center justify-center text-[11px] font-extrabold shrink-0 ${selected ? "bg-indigo-600 border-indigo-600 text-white" : "border-slate-300 text-slate-400"}">${selected ? "✓" : String.fromCharCode(65 + idx)}</span>
+                <span>${esc(opt)}</span>
               </button>
-              <button id="btn-sim-next-q" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">
-                ${sim.qIndex < sec.questions.length - 1 ? "Soal Berikutnya →" : (sim.sectionIndex < 2 ? "Lanjut ke Seksi Berikutnya →" : "Selesai &amp; Lihat Skor ✓")}
-              </button>
-            </div>
-          </div>
+            `;
+          }).join("")}
         </div>
 
-        <!-- QUESTION NAVIGATOR -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <p class="text-[11px] font-bold text-slate-500 mb-2">Navigasi Nomor Soal (${esc(sec.key)}):</p>
-          <div class="flex flex-wrap gap-1.5">
-            ${sec.questions.map((item, idx) => {
-              const isCur = idx === sim.qIndex;
-              const isAns = sim.answers[item.id] !== undefined;
-              let cls = "bg-slate-100 text-slate-600 border-slate-200";
-              if (isCur) cls = "bg-indigo-600 text-white border-indigo-600";
-              else if (isAns) cls = "bg-emerald-100 text-emerald-800 border-emerald-300";
-              return `<button data-sim-jump="${idx}" type="button" class="w-8 h-8 rounded-lg border text-xs font-bold transition ${cls}">${idx + 1}</button>`;
-            }).join("")}
-          </div>
+        <!-- Bottom Action Bar -->
+        <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+          ${!isListening ? `
+            <button id="btn-sim-prev-q" type="button" ${sim.qIndex === 0 ? "disabled" : ""} class="px-4 py-2.5 rounded-xl text-xs font-bold border transition ${sim.qIndex === 0 ? "bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed" : "bg-white hover:bg-slate-100 text-slate-700 border-slate-300"}">
+              ← Soal Sebelumnya
+            </button>
+          ` : `
+            <span class="text-[11px] font-semibold text-slate-400">Pastikan jawaban sebelum lanjut — tidak bisa mundur.</span>
+          `}
+
+          <button id="btn-sim-next-q" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">
+            ${sim.qIndex < sec.questions.length - 1 ? "Soal Berikutnya →" : (sim.sectionIndex < 2 ? "Lanjut ke Seksi Berikutnya →" : "Selesai &amp; Hitung Skor ✓")}
+          </button>
         </div>
       </div>
     `;
@@ -433,7 +569,7 @@
           </div>
         </div>
 
-        <!-- PREVIEW SERTIFIKAT BER-WATERMARK (PONDASI FASE 3) -->
+        <!-- PREVIEW SERTIFIKAT BER-WATERMARK -->
         <div class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 sm:p-8 border-4 border-amber-400/60 shadow-lg">
           <div class="pointer-events-none select-none absolute inset-0 flex items-center justify-center opacity-10 rotate-[-18deg] text-5xl sm:text-6xl font-black tracking-widest">
             PREVIEW SERTIFIKAT
@@ -491,6 +627,16 @@
   function bindRunningEvents() {
     const sec = sim.sections[sim.sectionIndex];
     const q = sec.questions[sim.qIndex];
+    const isListening = sec.key === "Listening";
+
+    const btnFlag = document.getElementById("btn-sim-flag-q");
+    if (btnFlag && !isListening) {
+      btnFlag.onclick = () => {
+        if (sim.flagged[q.id]) delete sim.flagged[q.id];
+        else sim.flagged[q.id] = true;
+        renderSimulationView();
+      };
+    }
 
     const btnPlay = document.getElementById("btn-sim-play-audio");
     const statusEl = document.getElementById("sim-lis-status");
@@ -498,7 +644,7 @@
       btnPlay.onclick = () => {
         sim.playedOnce[q.id] = true;
         btnPlay.disabled = true;
-        btnPlay.className = "px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm bg-slate-200 text-slate-500 cursor-not-allowed";
+        btnPlay.className = "px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-sm bg-slate-200 text-slate-500 cursor-not-allowed";
         btnPlay.textContent = "🔊 Sedang Diputar...";
         global.TOEFLListening.playItem(q, {
           rate: 1.0,
@@ -507,7 +653,7 @@
           },
           onEnd: () => {
             btnPlay.textContent = "🔒 Sudah Diputar (1/1)";
-            if (statusEl) statusEl.textContent = "Rekaman selesai diputar (1/1). Pilih jawaban terbaikmu.";
+            if (statusEl) statusEl.textContent = "Rekaman selesai diputar (1/1). Pilih jawaban terbaikmu lalu klik Soal Berikutnya.";
           },
           onError: (m) => {
             if (statusEl) statusEl.textContent = m;
@@ -524,7 +670,7 @@
     });
 
     const btnPrev = document.getElementById("btn-sim-prev-q");
-    if (btnPrev && sim.qIndex > 0) {
+    if (btnPrev && !isListening && sim.qIndex > 0) {
       btnPrev.onclick = () => {
         if (global.TOEFLListening) global.TOEFLListening.stopAudio();
         sim.qIndex -= 1;
@@ -552,21 +698,27 @@
     const btnNextSec = document.getElementById("btn-sim-next-section");
     if (btnNextSec) {
       btnNextSec.onclick = () => {
-        if (confirm(sim.sectionIndex < 2
+        const flaggedInSec = sec.questions.filter((item) => !!sim.flagged[item.id]).length;
+        const flagWarn = (!isListening && flaggedInSec > 0)
+          ? `\n\nPerhatian: masih ada ${flaggedInSec} soal bertanda 🚩 Ragu-Ragu di seksi ini.`
+          : "";
+        if (confirm((sim.sectionIndex < 2
           ? "Selesaikan seksi ini dan lanjut ke seksi berikutnya? Kamu tidak dapat kembali."
-          : "Akhiri seluruh simulasi dan lihat hasil skor TOEFL ITP?")) {
+          : "Akhiri seluruh simulasi dan lihat hasil skor TOEFL ITP?") + flagWarn)) {
           advanceSection(false);
         }
       };
     }
 
-    document.querySelectorAll("[data-sim-jump]").forEach((btn) => {
-      btn.onclick = () => {
-        if (global.TOEFLListening) global.TOEFLListening.stopAudio();
-        sim.qIndex = parseInt(btn.getAttribute("data-sim-jump"), 10);
-        renderSimulationView();
-      };
-    });
+    if (!isListening) {
+      document.querySelectorAll("[data-sim-jump]").forEach((btn) => {
+        btn.onclick = () => {
+          if (global.TOEFLListening) global.TOEFLListening.stopAudio();
+          sim.qIndex = parseInt(btn.getAttribute("data-sim-jump"), 10);
+          renderSimulationView();
+        };
+      });
+    }
   }
 
   function bindResultEvents() {
