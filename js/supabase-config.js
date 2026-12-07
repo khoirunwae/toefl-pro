@@ -10,7 +10,7 @@
 // ============================================================================
 
 window.TOEFL_SUPABASE_CONFIG = {
-  SUPABASE_URL: "https://oizzqfxuwwsetowkzhqp.supabase.co/rest/v1/",
+  SUPABASE_URL: "https://oizzqfxuwwsetowkzhqp.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_hJ7pc3zYQcbNbfikS3asxQ_BCk0M5na"
 };
 
