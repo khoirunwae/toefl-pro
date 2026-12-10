@@ -45,8 +45,10 @@
   }
 
   function buildSections(preset) {
-    const lisBank = (global.TOEFLListeningData && global.TOEFLListeningData.BANK) || [];
     const bridge = global.TOEFLAppBridge || {};
+    const bridgeLis = (bridge.getFullListeningQuestions && bridge.getFullListeningQuestions()) || [];
+    const fallbackLis = (global.TOEFLListeningData && global.TOEFLListeningData.BANK) || [];
+    const lisBank = bridgeLis.length >= 50 ? bridgeLis : fallbackLis;
     const structSet = bridge.getFullStructureSet ? bridge.getFullStructureSet() : null;
     const readSet = bridge.getFullReadingSet ? bridge.getFullReadingSet() : null;
 
@@ -84,7 +86,7 @@
         key: "Listening",
         shortLabel: "1. Listening",
         title: "Section 1: Listening Comprehension",
-        minutes: 25,
+        minutes: 35,
         questions: lisBank
       },
       {

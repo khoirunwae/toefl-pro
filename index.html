@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TOEFL ITP Interactive E-Learning &amp; Full Simulation</title>
+  <title>TOEFL ITP Interactive E-Learning &amp; Full Simulation (Fase 3)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- FASE 3: Supabase Cloud, Scoring, Extra Listening Bank, Certificates & Full Simulation -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./js/supabase-config.js"></script>
   <script src="./js/toefl-scoring.js"></script>
@@ -62,6 +63,8 @@
     #structure-active-module-container p,
     #structure-active-module-container li,
     #reading-interactive-panel p,
+    #listening-interactive-panel p,
+    #listening-theory-panel p,
     #exercise-runner p {
       font-size: calc(1rem * var(--study-zoom));
     }
@@ -247,11 +250,14 @@
     body.focus-mode #reading-top-header-card,
     body.focus-mode #reading-layout-bar,
     body.focus-mode #reading-theory-panel,
+    body.focus-mode #listening-top-header-card,
+    body.focus-mode #listening-theory-panel,
     body.focus-mode #exercise-top-intro-details {
       display: none !important;
     }
     body.focus-mode #structure-main-workspace,
-    body.focus-mode #reading-interactive-panel {
+    body.focus-mode #reading-interactive-panel,
+    body.focus-mode #listening-interactive-panel {
       grid-column: span 12 / span 12 !important;
       max-width: 52rem !important;
       margin-left: auto !important;
@@ -297,14 +303,14 @@
         <button id="nav-dashboard" data-nav="dashboard" class="nav-tab px-2.5 py-1 rounded-lg text-xs font-semibold transition-all bg-white text-indigo-700 shadow-sm whitespace-nowrap">
           🏠 Beranda
         </button>
-        <button id="nav-listening" data-nav="listening" class="nav-tab px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">
-          🎧 Listening
-        </button>
         <button id="nav-structure" data-nav="structure" class="nav-tab px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">
           🧩 Structure
         </button>
         <button id="nav-reading" data-nav="reading" class="nav-tab px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">
           📖 Reading
+        </button>
+        <button id="nav-listening" data-nav="listening" class="nav-tab px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">
+          🎧 Listening
         </button>
         <button id="nav-exercise" data-nav="exercise" class="nav-tab px-2.5 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap">
           ⏱️ Latihan
@@ -368,10 +374,10 @@
             <span>📚 Sumber Referensi: <em>Longman Complete Course for the TOEFL Test</em> — Deborah Phillips</span>
           </div>
           <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-            Belajar &amp; Simulasi TOEFL <span class="text-emerald-400">Structure</span> dan <span class="text-amber-300">Reading</span> Secara Interaktif
+            Belajar &amp; Simulasi TOEFL <span class="text-purple-300">Listening</span>, <span class="text-emerald-400">Structure</span>, dan <span class="text-amber-300">Reading</span> Secara Interaktif
           </h1>
           <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-            Kuasai <strong>60 Skill Structure &amp; Written Expression</strong> dan <strong>14 Skill Reading Comprehension</strong>. Dilengkapi laboratorium bedah kalimat (<em>Sentence X-Ray</em>), latihan <em>Correct/Incorrect (C/I)</em> interaktif, serta mode latihan bebas maupun simulasi ujian berwaktu dengan konversi skor standar TOEFL.
+            Kuasai <strong>10 Skill Listening Comprehension</strong>, <strong>60 Skill Structure &amp; Written Expression</strong>, dan <strong>14 Skill Reading Comprehension</strong>. Dilengkapi lab audio Listening dengan transkrip X-Ray, laboratorium bedah kalimat (<em>Sentence X-Ray</em>), latihan <em>Correct/Incorrect (C/I)</em> interaktif, serta mode latihan bebas maupun simulasi ujian berwaktu dengan konversi skor standar TOEFL.
           </p>
           <div class="flex flex-wrap gap-3 pt-2">
             <button id="hero-btn-structure" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow transition flex items-center gap-2">
@@ -379,6 +385,9 @@
             </button>
             <button id="hero-btn-reading" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow transition flex items-center gap-2">
               <span>📚 Eksplor Materi Interaktif Reading</span>
+            </button>
+            <button id="hero-btn-listening" class="px-4 py-2.5 rounded-xl bg-purple-400 hover:bg-purple-300 text-slate-950 font-bold text-sm shadow transition flex items-center gap-2">
+              <span>🎧 Eksplor Materi Interaktif Listening</span>
             </button>
             <button id="hero-btn-exam" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-sm transition flex items-center gap-2">
               <span>⏱️ Mulai Simulasi Ujian</span>
@@ -478,7 +487,7 @@
       </div>
 
       <!-- Quick Stats & Progress Overview -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
           <div>
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Section 2: Structure</p>
@@ -494,6 +503,14 @@
             <p class="text-xs text-indigo-600 font-medium mt-1">Main Idea, Detail, Referent, Vocab, Review</p>
           </div>
           <span class="text-2xl bg-emerald-50 p-2.5 rounded-xl">📖</span>
+        </div>
+        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Section 1: Listening</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1">10 Skills</p>
+            <p class="text-xs text-purple-900 font-medium mt-1">Part A Dialog • Part B Percakapan • Part C Talk</p>
+          </div>
+          <span class="text-2xl bg-purple-50 p-2.5 rounded-xl">🎧</span>
         </div>
         <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex items-start justify-between">
           <div>
@@ -513,8 +530,8 @@
         </div>
       </div>
 
-      <!-- 3 Interactive Highlights Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- 4 Interactive Highlights Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
           <div class="space-y-2">
             <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-100 text-indigo-800">1. Materi Bacaan + Interaktif</span>
@@ -540,10 +557,22 @@
             Buka Laboratorium Reading →
           </button>
         </div>
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-purple-100 text-purple-900">3. Listening Lab + Audio</span>
+            <h2 class="text-lg font-bold text-slate-900">Audio Dialog &amp; Transkrip X-Ray</h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Dengarkan dialog, percakapan, dan kuliah singkat yang dibacakan otomatis. Atur kecepatan audio, lalu buka transkrip untuk menyorot <em>kata kunci</em>, <em>petunjuk jawaban</em>, dan <em>jebakan bunyi mirip</em>.
+            </p>
+          </div>
+          <button data-goto="listening" class="quick-nav-btn w-full py-2.5 px-4 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 font-semibold text-sm transition">
+            Buka Laboratorium Listening →
+          </button>
+        </div>
 
         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
           <div class="space-y-2">
-            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-800">3. Mode Latihan &amp; Simulasi Ujian</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-800">4. Mode Latihan &amp; Simulasi Ujian</span>
             <h2 class="text-lg font-bold text-slate-900">Timer Ujian &amp; Pembahasan Lengkap</h2>
             <p class="text-sm text-slate-600 leading-relaxed">
               Pilih <strong>Mode Latihan</strong> (cek jawaban langsung per soal) atau <strong>Mode Simulasi Ujian</strong> (dengan hitung mundur waktu nyata, penanda soal ragu-ragu, analisis diagnostik kelemahan Skill, &amp; pembahasan mendalam).
@@ -552,6 +581,29 @@
           <button data-goto="exercise" class="quick-nav-btn w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-sm transition">
             Mulai Exercise &amp; Simulasi →
           </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1B: MATERI LISTENING (10 SKILLS + INTERACTIVE LISTENING LAB) ==================== -->
+    <section id="view-listening" class="hidden space-y-6">
+      <div id="listening-top-header-card" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-purple-900">Section One • Listening Comprehension</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Materi &amp; Eksplorasi Interaktif Listening (Skills 1–10)</h2>
+          <p class="text-sm text-slate-600">Pelajari strategi Part A, B, dan C, lalu uji telingamu di <strong>Listening Lab</strong> dengan audio dan transkrip X-Ray.</p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="listening-group-tabs">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 space-y-4" id="listening-theory-panel">
+          <!-- Populated by JS -->
+        </div>
+        <div class="lg:col-span-7 space-y-4" id="listening-interactive-panel">
+          <!-- Populated by JS -->
         </div>
       </div>
     </section>
@@ -742,13 +794,14 @@
             <summary class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 cursor-pointer list-none">
               <div class="flex flex-wrap items-center gap-2.5">
                 <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider">
-                  📚 Ringkasan Katalog 17 Paket
+                  📚 Ringkasan Katalog 19 Paket
                 </span>
                 <span class="text-sm sm:text-base font-extrabold">
-                  14 Paket "Semua Skill" + 3 Paket Latihan Ringkas (Total 532 Soal)
+                  15 Paket "Semua Skill" + 4 Paket Latihan Ringkas (Total 592 Soal)
                 </span>
               </div>
               <div class="flex items-center gap-2 text-xs shrink-0">
+                <span class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 font-bold text-purple-200">🎧 2 Paket Listening</span>
                 <span class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 font-bold text-indigo-200">🏛️ 7 Paket Structure</span>
                 <span class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 font-bold text-emerald-200">📖 7 Paket Reading</span>
                 <span class="px-2.5 py-1 rounded-lg bg-indigo-500/30 border border-indigo-400/40 font-semibold text-white">Rincian ▼</span>
@@ -757,9 +810,10 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs mt-4 pt-4 border-t border-white/10">
               <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1">
-                <p class="font-extrabold text-amber-300">1. Diagnostic Pre-Test (4 Paket)</p>
+                <p class="font-extrabold text-amber-300">1. Diagnostic Pre-Test (5 Paket)</p>
                 <p class="text-slate-300">Mengukur kemampuan awal sebelum belajar:</p>
                 <ul class="text-slate-200 space-y-0.5 pt-1">
+                  <li>• Listening Paper (50 soal, 35 mnt)</li>
                   <li>• Structure Paper (40 soal, 25 mnt)</li>
                   <li>• Structure Computer (20 soal, 15 mnt)</li>
                   <li>• Reading Paper (50 soal, 55 mnt)</li>
@@ -801,10 +855,10 @@
           <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
             <div class="flex flex-wrap items-center gap-2" id="quiz-filter-tabs">
               <button data-qfilter="all" class="qfilter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition">
-                📚 Semua Paket Soal (21 Paket • 562 Soal)
+                📚 Semua Paket Soal (20 Paket • 622 Soal)
               </button>
               <button data-qfilter="listening-all" class="qfilter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                🎧 Paket Listening (4 Paket • 30 Soal)
+                🎧 Paket Listening (3 Paket • 90 Soal)
               </button>
               <button data-qfilter="structure-all" class="qfilter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
                 🏛️ Paket Semua Skill: Structure (7 Paket • 190 Soal)
@@ -888,15 +942,11 @@
       </div>
     </section>
 
-    <!-- VIEW: LISTENING COMPREHENSION (FASE 2) -->
-    <section id="view-listening" class="hidden space-y-6">
-      <div id="listening-app-root" class="space-y-6"></div>
-    </section>
-
-    <!-- VIEW: FULL TOEFL ITP SIMULATION (FASE 2) -->
+    <!-- VIEW: FULL TOEFL ITP SIMULATION (FASE 3) -->
     <section id="view-simulation" class="hidden space-y-6">
       <div id="simulation-app-root" class="space-y-6"></div>
     </section>
+
   </main>
 
   <!-- MODAL: SIMPLE LOGIN & SIGN UP -->
@@ -911,14 +961,14 @@
         <button id="close-cloud-modal-btn" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
       </div>
 
-      <!-- Cloud Connection Status Badge -->
-      <div id="cloud-auth-status-badge" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-semibold flex items-center justify-between">
-        <span>Status Backend: Memeriksa...</span>
-      </div>
-
       <!-- Notice when clicking a locked item -->
       <div id="cloud-modal-lock-notice" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs leading-relaxed">
         🔒 <span id="cloud-modal-lock-text">Silakan masuk terlebih dahulu untuk mengakses bagian ini.</span>
+      </div>
+
+      <!-- Cloud Connection Status Badge -->
+      <div id="cloud-auth-status-badge" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-semibold flex items-center justify-between">
+        <span>Status Backend: Memeriksa...</span>
       </div>
 
       <!-- Auth Error Banner -->
@@ -1039,52 +1089,52 @@
     <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <div>
-          <h3 class="text-lg font-extrabold text-slate-900">Kalkulator &amp; Tabel Konversi Resmi TOEFL ITP</h3>
-          <p class="text-xs text-slate-500">Hitung skor konversi 3 seksi &amp; Total Skor TOEFL ITP resmi (skala 310 – 677)</p>
+          <h3 class="text-lg font-extrabold text-slate-900">Kalkulator &amp; Tabel Konversi Skor Standar TOEFL</h3>
+          <p class="text-xs text-slate-500">Hitung estimasi Converted Score untuk Section 1 (Listening - 50 Soal), Section 2 (Structure - 40 Soal), &amp; Section 3 (Reading - 50 Soal), lengkap dengan skor total.</p>
         </div>
         <button id="close-score-modal-btn" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">✕</button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
         <div>
-          <label for="calc-listen-raw" class="block text-xs font-bold text-slate-700 mb-1">Listening (0 – 50):</label>
-          <input id="calc-listen-raw" type="number" min="0" max="50" value="35" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold bg-white" />
-          <p class="text-xs text-sky-700 font-semibold mt-1.5">Section 1: <span id="calc-listen-conv" class="text-base font-extrabold">54</span> / 68</p>
+          <label for="calc-listen-raw" class="block text-xs font-bold text-slate-700 mb-1">Jumlah Benar Listening (0 – 50):</label>
+          <input id="calc-listen-raw" type="number" min="0" max="50" value="35" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold" />
+          <p class="text-xs text-purple-900 font-semibold mt-1.5">Converted Score Section 1: <span id="calc-listen-conv" class="text-base font-extrabold">54</span> / 68</p>
         </div>
         <div>
-          <label for="calc-struct-raw" class="block text-xs font-bold text-slate-700 mb-1">Structure (0 – 40):</label>
-          <input id="calc-struct-raw" type="number" min="0" max="40" value="30" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold bg-white" />
-          <p class="text-xs text-indigo-700 font-semibold mt-1.5">Section 2: <span id="calc-struct-conv" class="text-base font-extrabold">54</span> / 68</p>
+          <label for="calc-struct-raw" class="block text-xs font-bold text-slate-700 mb-1">Jumlah Benar Structure (0 – 40):</label>
+          <input id="calc-struct-raw" type="number" min="0" max="40" value="30" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold" />
+          <p class="text-xs text-indigo-700 font-semibold mt-1.5">Converted Score Section 2: <span id="calc-struct-conv" class="text-base font-extrabold">54</span> / 68</p>
         </div>
         <div>
-          <label for="calc-read-raw" class="block text-xs font-bold text-slate-700 mb-1">Reading (0 – 50):</label>
-          <input id="calc-read-raw" type="number" min="0" max="50" value="38" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold bg-white" />
-          <p class="text-xs text-emerald-700 font-semibold mt-1.5">Section 3: <span id="calc-read-conv" class="text-base font-extrabold">54</span> / 67</p>
+          <label for="calc-read-raw" class="block text-xs font-bold text-slate-700 mb-1">Jumlah Benar Reading (0 – 50):</label>
+          <input id="calc-read-raw" type="number" min="0" max="50" value="38" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold" />
+          <p class="text-xs text-emerald-700 font-semibold mt-1.5">Converted Score Section 3: <span id="calc-read-conv" class="text-base font-extrabold">54</span> / 67</p>
         </div>
       </div>
 
-      <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-indigo-50 border border-indigo-200">
         <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Estimasi Skor Total TOEFL ITP</p>
-          <p class="text-xs text-slate-600 mt-0.5">Rumus standar: <code class="px-1 py-0.5 rounded bg-white text-indigo-700">((S1 + S2 + S3) × 10) ÷ 3</code></p>
+          <p class="text-xs font-bold text-indigo-900">Estimasi Skor Total TOEFL ITP</p>
+          <p class="text-[11px] text-slate-600">(Listening + Structure + Reading) × 10 ÷ 3, skala 310–677</p>
         </div>
-        <div class="text-right">
-          <div id="calc-total-toefl" class="text-3xl font-extrabold text-indigo-900">540</div>
-          <span id="calc-cefr-badge" class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800">B1 — Intermediate</span>
-        </div>
+        <p class="text-2xl font-extrabold text-indigo-700"><span id="calc-total-score">540</span></p>
       </div>
 
       <div class="text-xs text-slate-600 space-y-2">
-        <p class="font-semibold text-slate-800">Patokan Tabel Konversi Resmi (TOEFL ITP / PBT):</p>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
+        <p class="font-semibold text-slate-800">Referensi Tabel Konversi Skor Standar (Paper TOEFL Test):</p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
           <div class="p-2 rounded bg-slate-100"><strong>50/50 Listen</strong> → 68</div>
-          <div class="p-2 rounded bg-slate-100"><strong>35/50 Listen</strong> → 54</div>
+          <div class="p-2 rounded bg-slate-100"><strong>40/50 Listen</strong> → 57</div>
+          <div class="p-2 rounded bg-slate-100"><strong>30/50 Listen</strong> → 51</div>
           <div class="p-2 rounded bg-slate-100"><strong>25/50 Listen</strong> → 48</div>
           <div class="p-2 rounded bg-slate-100"><strong>40/40 Struct</strong> → 68</div>
+          <div class="p-2 rounded bg-slate-100"><strong>35/40 Struct</strong> → 60</div>
           <div class="p-2 rounded bg-slate-100"><strong>30/40 Struct</strong> → 54</div>
-          <div class="p-2 rounded bg-slate-100"><strong>20/40 Struct</strong> → 44</div>
+          <div class="p-2 rounded bg-slate-100"><strong>25/40 Struct</strong> → 49</div>
           <div class="p-2 rounded bg-slate-100"><strong>50/50 Read</strong> → 67</div>
-          <div class="p-2 rounded bg-slate-100"><strong>38/50 Read</strong> → 54</div>
+          <div class="p-2 rounded bg-slate-100"><strong>43/50 Read</strong> → 58</div>
+          <div class="p-2 rounded bg-slate-100"><strong>35/50 Read</strong> → 52</div>
           <div class="p-2 rounded bg-slate-100"><strong>28/50 Read</strong> → 46</div>
         </div>
       </div>
@@ -10619,65 +10669,2791 @@
       }
     ];
 
-    const LISTENING_QUIZ_SETS = (() => {
+    // Original Listening audio scripts for Part B & C (written for this app, read aloud by the browser's text-to-speech)
+    const LISTENING_TALKS_DB = {
+  "lt-pre-b1": {
+    "part": "B",
+    "title": "Conversation 1 • A Class Project",
+    "lines": [
+      {
+        "s": "W",
+        "t": "Hi, Mark. Have you started on our marketing project yet?"
+      },
+      {
+        "s": "M",
+        "t": "I've done some research, but I'm worried about the deadline. The professor moved it up to next Friday."
+      },
+      {
+        "s": "W",
+        "t": "Next Friday? I thought we had until the end of the month."
+      },
+      {
+        "s": "M",
+        "t": "So did I, but she announced the change in class on Wednesday. You weren't there."
+      },
+      {
+        "s": "W",
+        "t": "Right, I had a dentist appointment. So how should we divide the work?"
+      },
+      {
+        "s": "M",
+        "t": "Why don't you design the survey, since you're good at writing questions? I'll analyze the sales data."
+      },
+      {
+        "s": "W",
+        "t": "That sounds fair. Let's meet in the library on Monday to put everything together."
+      },
+      {
+        "s": "M",
+        "t": "Monday works for me. Let's say three o'clock."
+      }
+    ]
+  },
+  "lt-pre-b2": {
+    "part": "B",
+    "title": "Conversation 2 • A Summer Internship",
+    "lines": [
+      {
+        "s": "M",
+        "t": "Professor Garcia, do you have a minute? I wanted to ask about summer internships."
+      },
+      {
+        "s": "W",
+        "t": "Of course, Daniel. What kind of internship are you looking for?"
+      },
+      {
+        "s": "M",
+        "t": "Something related to environmental science. I'd like to get experience outside the classroom."
+      },
+      {
+        "s": "W",
+        "t": "The city's water department takes two or three students every summer. They test water quality in local rivers."
+      },
+      {
+        "s": "M",
+        "t": "That sounds perfect. How do I apply?"
+      },
+      {
+        "s": "W",
+        "t": "You'll need a letter of recommendation and a short essay about why you're interested. Applications are due March first."
+      },
+      {
+        "s": "M",
+        "t": "Would you be willing to write the letter for me?"
+      },
+      {
+        "s": "W",
+        "t": "I'd be happy to. Just send me a copy of your essay so I can mention your goals."
+      }
+    ]
+  },
+  "lt-pre-c1": {
+    "part": "C",
+    "title": "Talk 1 • A Library Orientation",
+    "lines": [
+      {"s": "W", "t": "Welcome to the Hamilton Library, the largest library on campus."},
+      {"s": "W", "t": "Before we begin the tour, I'd like to tell you a few things that will help you this semester."},
+      {"s": "W", "t": "The library is open from seven in the morning until eleven at night, Monday through Friday, and from ten until six on weekends."},
+      {"s": "W", "t": "On the first floor you'll find the reference desk, where librarians can help you find sources for your papers."},
+      {"s": "W", "t": "Group study rooms are on the second floor, and you can reserve them online for up to two hours at a time."},
+      {"s": "W", "t": "The third floor is a silent study area, so please keep your phones turned off there."},
+      {"s": "W", "t": "Finally, if you need to print, the printers near the main entrance accept your student ID card."},
+      {"s": "W", "t": "Now, let's start on the first floor."}
+    ]
+  },
+  "lt-pre-c2": {
+    "part": "C",
+    "title": "Talk 2 • A Lecture on Ocean Tides",
+    "lines": [
+      {"s": "M", "t": "In our last class, we talked about gravity."},
+      {"s": "M", "t": "Today I want to apply that idea to something you've all seen at the beach: ocean tides."},
+      {"s": "M", "t": "Tides are the regular rise and fall of sea level, and they are caused mainly by the gravitational pull of the Moon."},
+      {"s": "M", "t": "The side of the Earth facing the Moon feels a stronger pull, so the water there bulges outward."},
+      {"s": "M", "t": "Interestingly, there is also a bulge on the opposite side of the Earth."},
+      {"s": "M", "t": "As the Earth rotates through these two bulges, most coastal areas experience two high tides and two low tides about every day."},
+      {"s": "M", "t": "The Sun affects tides too, but because it is so much farther away, its effect is less than half that of the Moon."},
+      {"s": "M", "t": "When the Sun and the Moon line up, during the new moon and the full moon, we get especially high tides called spring tides."},
+      {"s": "M", "t": "Despite the name, they have nothing to do with the season."}
+    ]
+  },
+  "lt-pre-c3": {
+    "part": "C",
+    "title": "Talk 3 • A New Recycling Program",
+    "lines": [
+      {"s": "W", "t": "Good afternoon."},
+      {"s": "W", "t": "I'm Sarah Chen from the campus sustainability office, and I'm here to explain our new recycling program, which begins next Monday."},
+      {"s": "W", "t": "Until now, students had to sort paper, plastic, and glass into separate bins."},
+      {"s": "W", "t": "Starting next week, all three can go into the same blue bins, which will be placed in every residence hall and classroom building."},
+      {"s": "W", "t": "Food waste, however, should go into the green bins outside the dining halls; it will be turned into compost for the university gardens."},
+      {"s": "W", "t": "Last year, our campus sent almost two thousand tons of waste to landfills."},
+      {"s": "W", "t": "Our goal is to cut that amount in half within three years."},
+      {"s": "W", "t": "If you'd like to volunteer to help other students learn the new system, please sign up at our office in the student center."}
+    ]
+  }
+};
+
+    const LISTENING_SETS = [
+  {
+    "id": "listening-pretest-paper",
+    "category": "All-Skill Package (Paper)",
+    "filterGroup": "listening-all",
+    "section": "Listening",
+    "title": "Listening Diagnostic Pre-Test (Paper) — Full 50 Soal",
+    "subtitle": "Format Section 1 TOEFL ITP: Part A (30 dialog pendek), Part B (2 percakapan, 8 soal), dan Part C (3 talk, 12 soal). Audio dibacakan otomatis oleh browser.",
+    "recommendedMinutes": 35,
+    "skillRange": "Listening Skills 1–10 (All Skills)",
+    "questions": [
+      {
+        "id": "listening-pretest-paper-q1",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 1: Focus on the Second Line",
+        "audioKey": "listening-pretest-paper-q1",
+        "script": [
+          {
+            "s": "M",
+            "t": "Did you finish reading the novel for literature class?"
+          },
+          {
+            "s": "W",
+            "t": "I only got through the first three chapters before I fell asleep."
+          },
+          {
+            "s": "N",
+            "t": "What does the woman mean?"
+          }
+        ],
+        "prompt": "1. What does the woman mean?",
+        "options": [
+          "(A) She bought three new novels.",
+          "(B) She has read only part of the book.",
+          "(C) She fell asleep during class.",
+          "(D) She finished the whole novel."
+        ],
+        "correct": 1,
+        "explanation": "Fokus pada kalimat pembicara kedua: ia baru membaca tiga bab pertama, artinya baru sebagian buku. Opsi yang mengulang kata 'fell asleep' dan 'class' adalah jebakan pengulangan kata."
+      },
+      {
+        "id": "listening-pretest-paper-q2",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 3: Avoid Similar Sounds",
+        "audioKey": "listening-pretest-paper-q2",
+        "script": [
+          {
+            "s": "W",
+            "t": "Have you seen my glasses anywhere? I can't read the board without them."
+          },
+          {
+            "s": "M",
+            "t": "Try looking on the shelf next to the window."
+          },
+          {
+            "s": "N",
+            "t": "What does the man suggest?"
+          }
+        ],
+        "prompt": "2. What does the man suggest?",
+        "options": [
+          "(A) Reading the board more carefully",
+          "(B) Checking near the window",
+          "(C) Taking a different class",
+          "(D) Cleaning the glass on the window"
+        ],
+        "correct": 1,
+        "explanation": "Pria menyarankan mencari di rak dekat jendela. Kata 'class' dan 'glass' dipakai sebagai jebakan bunyi mirip dengan 'glasses'."
+      },
+      {
+        "id": "listening-pretest-paper-q3",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 2: Choose Answers with Synonyms",
+        "audioKey": "listening-pretest-paper-q3",
+        "script": [
+          {
+            "s": "M",
+            "t": "How was the job interview yesterday?"
+          },
+          {
+            "s": "W",
+            "t": "It went better than I expected. They asked me to come back for a second meeting."
+          },
+          {
+            "s": "N",
+            "t": "What does the woman say about the interview?"
+          }
+        ],
+        "prompt": "3. What does the woman say about the interview?",
+        "options": [
+          "(A) She expected to be hired immediately.",
+          "(B) It was disappointing.",
+          "(C) It was more successful than she thought it would be.",
+          "(D) She arrived late for the meeting."
+        ],
+        "correct": 2,
+        "explanation": "'Went better than I expected' diparafrasekan menjadi 'more successful than she thought'. Jawaban benar biasanya memakai sinonim, bukan kata yang sama persis."
+      },
+      {
+        "id": "listening-pretest-paper-q4",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 4: Understand Idioms & Expressions",
+        "audioKey": "listening-pretest-paper-q4",
+        "script": [
+          {
+            "s": "W",
+            "t": "Are you nervous about the calculus exam?"
+          },
+          {
+            "s": "M",
+            "t": "Not at all. After all the practice problems, it should be a piece of cake."
+          },
+          {
+            "s": "N",
+            "t": "What does the man mean?"
+          }
+        ],
+        "prompt": "4. What does the man mean?",
+        "options": [
+          "(A) He expects the exam to be easy.",
+          "(B) He will bring a cake to the exam.",
+          "(C) He has not practiced enough.",
+          "(D) He is nervous about the calculus problems."
+        ],
+        "correct": 0,
+        "explanation": "Idiom 'a piece of cake' berarti sangat mudah. Opsi yang menyebut kue secara harfiah adalah jebakan makna literal."
+      },
+      {
+        "id": "listening-pretest-paper-q5",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 5: Draw Conclusions about Who, What & Where",
+        "audioKey": "listening-pretest-paper-q5",
+        "script": [
+          {
+            "s": "M",
+            "t": "I'd like to deposit this check and get some cash for the weekend."
+          },
+          {
+            "s": "W",
+            "t": "Certainly. Please fill out this slip and sign the back of the check."
+          },
+          {
+            "s": "N",
+            "t": "Where does this conversation most likely take place?"
+          }
+        ],
+        "prompt": "5. Where does this conversation most likely take place?",
+        "options": [
+          "(A) At a post office",
+          "(B) At a bookstore",
+          "(C) At a bank",
+          "(D) At a restaurant"
+        ],
+        "correct": 2,
+        "explanation": "Kata kunci 'deposit', 'check', 'cash', dan 'slip' menunjukkan percakapan terjadi di bank."
+      },
+      {
+        "id": "listening-pretest-paper-q6",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 6: Listen for Agreement, Suggestions & Negatives",
+        "audioKey": "listening-pretest-paper-q6",
+        "script": [
+          {
+            "s": "W",
+            "t": "I don't think the bus will come on time in this snow."
+          },
+          {
+            "s": "M",
+            "t": "Neither do I. Let's walk to the station instead."
+          },
+          {
+            "s": "N",
+            "t": "What does the man mean?"
+          }
+        ],
+        "prompt": "6. What does the man mean?",
+        "options": [
+          "(A) He does not like walking in the snow.",
+          "(B) He agrees that the bus will probably be late.",
+          "(C) He wants to wait at the bus stop.",
+          "(D) He thinks the bus will be on time."
+        ],
+        "correct": 1,
+        "explanation": "'Neither do I' menyatakan persetujuan dengan pernyataan negatif. Pria juga berpikir bus tidak akan datang tepat waktu."
+      },
+      {
+        "id": "listening-pretest-paper-q7",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 1: Focus on the Second Line",
+        "audioKey": "listening-pretest-paper-q7",
+        "script": [
+          {
+            "s": "M",
+            "t": "Can you lend me your notes from Monday's biology lecture?"
+          },
+          {
+            "s": "W",
+            "t": "Sorry, I was home sick that day. You might ask Carla."
+          },
+          {
+            "s": "N",
+            "t": "What does the woman imply?"
+          }
+        ],
+        "prompt": "7. What does the woman imply?",
+        "options": [
+          "(A) She will give him her notes later.",
+          "(B) The biology lecture was canceled.",
+          "(C) She did not attend the lecture on Monday.",
+          "(D) Carla is sick at home."
+        ],
+        "correct": 2,
+        "explanation": "Wanita sakit di rumah hari itu, jadi ia tidak hadir di kuliah dan tidak punya catatan. Yang sakit adalah wanita itu sendiri, bukan Carla."
+      },
+      {
+        "id": "listening-pretest-paper-q8",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 3: Avoid Similar Sounds",
+        "audioKey": "listening-pretest-paper-q8",
+        "script": [
+          {
+            "s": "W",
+            "t": "How many students signed up for the trip to the museum?"
+          },
+          {
+            "s": "M",
+            "t": "Fifteen so far, but we need at least fifty to rent the bus."
+          },
+          {
+            "s": "N",
+            "t": "What does the man say about the trip?"
+          }
+        ],
+        "prompt": "8. What does the man say about the trip?",
+        "options": [
+          "(A) The museum trip has been canceled.",
+          "(B) More students need to sign up.",
+          "(C) Fifty students have signed up.",
+          "(D) The bus can carry only fifteen students."
+        ],
+        "correct": 1,
+        "explanation": "Baru 15 yang mendaftar, padahal dibutuhkan minimal 50, jadi perlu lebih banyak pendaftar. Hati-hati dengan bunyi mirip 'fifteen' dan 'fifty'."
+      },
+      {
+        "id": "listening-pretest-paper-q9",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 2: Choose Answers with Synonyms",
+        "audioKey": "listening-pretest-paper-q9",
+        "script": [
+          {
+            "s": "M",
+            "t": "Is the computer lab open on Sundays?"
+          },
+          {
+            "s": "W",
+            "t": "Only in the afternoon, from one until five."
+          },
+          {
+            "s": "N",
+            "t": "What does the woman mean?"
+          }
+        ],
+        "prompt": "9. What does the woman mean?",
+        "options": [
+          "(A) The lab is closed all day on Sunday.",
+          "(B) The lab opens at five on Sunday.",
+          "(C) The lab is open every morning.",
+          "(D) The lab is open for part of the day on Sunday."
+        ],
+        "correct": 3,
+        "explanation": "'Only in the afternoon' berarti lab buka hanya sebagian hari pada hari Minggu."
+      },
+      {
+        "id": "listening-pretest-paper-q10",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 4: Understand Idioms & Expressions",
+        "audioKey": "listening-pretest-paper-q10",
+        "script": [
+          {
+            "s": "W",
+            "t": "I can't believe I have to rewrite the whole paper."
+          },
+          {
+            "s": "M",
+            "t": "Hang in there. You'll be done before you know it."
+          },
+          {
+            "s": "N",
+            "t": "What does the man mean?"
+          }
+        ],
+        "prompt": "10. What does the man mean?",
+        "options": [
+          "(A) He will rewrite the paper for her.",
+          "(B) The woman should keep trying.",
+          "(C) He does not believe the woman.",
+          "(D) The woman should hang her paper on the wall."
+        ],
+        "correct": 1,
+        "explanation": "Ungkapan 'hang in there' berarti tetap bertahan dan jangan menyerah. Opsi tentang menggantung kertas adalah jebakan makna harfiah."
+      },
+      {
+        "id": "listening-pretest-paper-q11",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 5: Draw Conclusions about Who, What & Where",
+        "audioKey": "listening-pretest-paper-q11",
+        "script": [
+          {
+            "s": "M",
+            "t": "Open wide, please. Does this tooth hurt when I touch it?"
+          },
+          {
+            "s": "W",
+            "t": "Yes, especially when I drink something cold."
+          },
+          {
+            "s": "N",
+            "t": "Who is the man most likely?"
+          }
+        ],
+        "prompt": "11. Who is the man most likely?",
+        "options": [
+          "(A) A swimming coach",
+          "(B) A chemistry teacher",
+          "(C) A dentist",
+          "(D) A waiter"
+        ],
+        "correct": 2,
+        "explanation": "'Open wide' dan pemeriksaan gigi ('tooth') menunjukkan pria itu adalah dokter gigi."
+      },
+      {
+        "id": "listening-pretest-paper-q12",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 6: Listen for Agreement, Suggestions & Negatives",
+        "audioKey": "listening-pretest-paper-q12",
+        "script": [
+          {
+            "s": "W",
+            "t": "My laptop keeps shutting down while I'm working."
+          },
+          {
+            "s": "M",
+            "t": "Why don't you take it to the repair center in the student union?"
+          },
+          {
+            "s": "N",
+            "t": "What does the man suggest the woman do?"
+          }
+        ],
+        "prompt": "12. What does the man suggest the woman do?",
+        "options": [
+          "(A) Work at the student union",
+          "(B) Shut down her laptop more often",
+          "(C) Get her computer fixed on campus",
+          "(D) Buy a new laptop"
+        ],
+        "correct": 2,
+        "explanation": "'Why don't you...' adalah ungkapan saran. Pria menyarankan membawa laptop ke pusat servis di kampus."
+      },
+      {
+        "id": "listening-pretest-paper-q13",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 1: Focus on the Second Line",
+        "audioKey": "listening-pretest-paper-q13",
+        "script": [
+          {
+            "s": "M",
+            "t": "Are you going to the concert on Saturday night?"
+          },
+          {
+            "s": "W",
+            "t": "I'd planned to, but my sister is visiting this weekend."
+          },
+          {
+            "s": "N",
+            "t": "What does the woman imply?"
+          }
+        ],
+        "prompt": "13. What does the woman imply?",
+        "options": [
+          "(A) She will go to the concert with her sister.",
+          "(B) The concert has been moved to the weekend.",
+          "(C) She probably will not go to the concert.",
+          "(D) Her sister is performing at the concert."
+        ],
+        "correct": 2,
+        "explanation": "Pola 'I'd planned to, but...' menandakan rencana yang batal. Kunjungan kakaknya membuat ia kemungkinan besar tidak jadi menonton."
+      },
+      {
+        "id": "listening-pretest-paper-q14",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 3: Avoid Similar Sounds",
+        "audioKey": "listening-pretest-paper-q14",
+        "script": [
+          {
+            "s": "W",
+            "t": "Where should I put these boxes of paper?"
+          },
+          {
+            "s": "M",
+            "t": "Just stack them by the copy machine in the hall."
+          },
+          {
+            "s": "N",
+            "t": "What does the man tell the woman to do?"
+          }
+        ],
+        "prompt": "14. What does the man tell the woman to do?",
+        "options": [
+          "(A) Place the boxes near the copier",
+          "(B) Pack the paper in the hall",
+          "(C) Take the boxes back to the store",
+          "(D) Make copies of the papers"
+        ],
+        "correct": 0,
+        "explanation": "'Stack them by the copy machine' berarti menumpuk kotak di dekat mesin fotokopi. Kata 'pack' mirip bunyinya dengan 'stack', dan 'make copies' hanya mengulang kata 'copy'."
+      },
+      {
+        "id": "listening-pretest-paper-q15",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 2: Choose Answers with Synonyms",
+        "audioKey": "listening-pretest-paper-q15",
+        "script": [
+          {
+            "s": "M",
+            "t": "Did Professor Lee give back our essays?"
+          },
+          {
+            "s": "W",
+            "t": "Not yet. She said she'd return them at the end of the week."
+          },
+          {
+            "s": "N",
+            "t": "What does the woman mean?"
+          }
+        ],
+        "prompt": "15. What does the woman mean?",
+        "options": [
+          "(A) The professor will hand back the essays later.",
+          "(B) The professor lost the essays.",
+          "(C) The essays have already been returned.",
+          "(D) The students must rewrite their essays this week."
+        ],
+        "correct": 0,
+        "explanation": "'Return them at the end of the week' diparafrasekan menjadi 'hand back the essays later'."
+      },
+      {
+        "id": "listening-pretest-paper-q16",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 4: Understand Idioms & Expressions",
+        "audioKey": "listening-pretest-paper-q16",
+        "script": [
+          {
+            "s": "W",
+            "t": "Should I bring anything to the party tonight?"
+          },
+          {
+            "s": "M",
+            "t": "No, it's on me. I've already ordered pizza for everyone."
+          },
+          {
+            "s": "N",
+            "t": "What does the man mean?"
+          }
+        ],
+        "prompt": "16. What does the man mean?",
+        "options": [
+          "(A) The party has been canceled.",
+          "(B) He wants the woman to buy pizza.",
+          "(C) He will pay for the food.",
+          "(D) He is wearing something special."
+        ],
+        "correct": 2,
+        "explanation": "Ungkapan 'it's on me' berarti 'saya yang membayar/mentraktir'."
+      },
+      {
+        "id": "listening-pretest-paper-q17",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 5: Draw Conclusions about Who, What & Where",
+        "audioKey": "listening-pretest-paper-q17",
+        "script": [
+          {
+            "s": "M",
+            "t": "I'd like two tickets for the seven-thirty show, please."
+          },
+          {
+            "s": "W",
+            "t": "I'm sorry, that one is sold out. There are still seats for nine-fifteen."
+          },
+          {
+            "s": "N",
+            "t": "Where does this conversation probably take place?"
+          }
+        ],
+        "prompt": "17. Where does this conversation probably take place?",
+        "options": [
+          "(A) At a train station",
+          "(B) At a movie theater box office",
+          "(C) At a library desk",
+          "(D) At a restaurant"
+        ],
+        "correct": 1,
+        "explanation": "Membeli tiket untuk jam pertunjukan ('show') dan kursi yang habis terjual menunjukkan loket bioskop."
+      },
+      {
+        "id": "listening-pretest-paper-q18",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 6: Listen for Agreement, Suggestions & Negatives",
+        "audioKey": "listening-pretest-paper-q18",
+        "script": [
+          {
+            "s": "W",
+            "t": "Was the history test difficult?"
+          },
+          {
+            "s": "M",
+            "t": "I've never seen such tricky questions."
+          },
+          {
+            "s": "N",
+            "t": "What does the man mean?"
+          }
+        ],
+        "prompt": "18. What does the man mean?",
+        "options": [
+          "(A) He did not see the test.",
+          "(B) He has never taken a history test.",
+          "(C) The questions were easy to understand.",
+          "(D) The test was very difficult."
+        ],
+        "correct": 3,
+        "explanation": "'Never ... such tricky questions' adalah ekspresi negatif yang bermakna sangat kuat: soal-soalnya paling sulit yang pernah ia lihat."
+      },
+      {
+        "id": "listening-pretest-paper-q19",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 1: Focus on the Second Line",
+        "audioKey": "listening-pretest-paper-q19",
+        "script": [
+          {
+            "s": "M",
+            "t": "Do you know if the cafeteria is still serving breakfast?"
+          },
+          {
+            "s": "W",
+            "t": "It stopped at ten, but the coffee shop next door has sandwiches all day."
+          },
+          {
+            "s": "N",
+            "t": "What does the woman imply?"
+          }
+        ],
+        "prompt": "19. What does the woman imply?",
+        "options": [
+          "(A) The coffee shop closes at ten.",
+          "(B) The man should make his own breakfast.",
+          "(C) The man is too late for breakfast at the cafeteria.",
+          "(D) The cafeteria serves sandwiches all day."
+        ],
+        "correct": 2,
+        "explanation": "Sarapan di kafetaria sudah berhenti pukul sepuluh, jadi pria itu terlambat. Yang buka sepanjang hari adalah kedai kopi, bukan kafetaria."
+      },
+      {
+        "id": "listening-pretest-paper-q20",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 3: Avoid Similar Sounds",
+        "audioKey": "listening-pretest-paper-q20",
+        "script": [
+          {
+            "s": "W",
+            "t": "Did you get the letter I mailed last week?"
+          },
+          {
+            "s": "M",
+            "t": "Yes, it arrived on Tuesday, but I haven't had time to read it."
+          },
+          {
+            "s": "N",
+            "t": "What does the man say about the letter?"
+          }
+        ],
+        "prompt": "20. What does the man say about the letter?",
+        "options": [
+          "(A) He has not read it yet.",
+          "(B) It arrived late on Thursday.",
+          "(C) He sent it back on Tuesday.",
+          "(D) It got lost in the mail."
+        ],
+        "correct": 0,
+        "explanation": "'I haven't had time to read it' berarti suratnya belum dibaca. Waspadai bunyi mirip 'Tuesday' dan 'Thursday'."
+      },
+      {
+        "id": "listening-pretest-paper-q21",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 2: Choose Answers with Synonyms",
+        "audioKey": "listening-pretest-paper-q21",
+        "script": [
+          {
+            "s": "M",
+            "t": "Is it true that the library is extending its hours during exams?"
+          },
+          {
+            "s": "W",
+            "t": "That's right. It'll stay open until midnight for the next two weeks."
+          },
+          {
+            "s": "N",
+            "t": "What does the woman mean?"
+          }
+        ],
+        "prompt": "21. What does the woman mean?",
+        "options": [
+          "(A) Exams will last until midnight.",
+          "(B) The library will be open later than usual.",
+          "(C) The library is closed for two weeks.",
+          "(D) The library will close earlier than usual."
+        ],
+        "correct": 1,
+        "explanation": "'Extending its hours' dan 'stay open until midnight' berarti perpustakaan buka lebih lama dari biasanya."
+      },
+      {
+        "id": "listening-pretest-paper-q22",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 4: Understand Idioms & Expressions",
+        "audioKey": "listening-pretest-paper-q22",
+        "script": [
+          {
+            "s": "W",
+            "t": "Do you want to try the new Thai restaurant tonight?"
+          },
+          {
+            "s": "M",
+            "t": "I'm a bit short on cash this week. Maybe next time."
+          },
+          {
+            "s": "N",
+            "t": "What does the man mean?"
+          }
+        ],
+        "prompt": "22. What does the man mean?",
+        "options": [
+          "(A) He does not have enough money right now.",
+          "(B) He will pay with a credit card.",
+          "(C) The restaurant is too far away.",
+          "(D) He does not like Thai food."
+        ],
+        "correct": 0,
+        "explanation": "Ungkapan 'short on cash' berarti sedang kekurangan uang."
+      },
+      {
+        "id": "listening-pretest-paper-q23",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 5: Draw Conclusions about Who, What & Where",
+        "audioKey": "listening-pretest-paper-q23",
+        "script": [
+          {
+            "s": "M",
+            "t": "Your total is forty-two dollars. Will that be cash or credit?"
+          },
+          {
+            "s": "W",
+            "t": "Credit, please. And could you put the books in a bag?"
+          },
+          {
+            "s": "N",
+            "t": "Who is the man most likely?"
+          }
+        ],
+        "prompt": "23. Who is the man most likely?",
+        "options": [
+          "(A) A bus driver",
+          "(B) A cashier in a bookstore",
+          "(C) A librarian",
+          "(D) A bank manager"
+        ],
+        "correct": 1,
+        "explanation": "Menyebut total harga, menanyakan cara bayar, dan membungkus buku menunjukkan kasir toko buku. Pustakawan tidak menerima pembayaran untuk buku."
+      },
+      {
+        "id": "listening-pretest-paper-q24",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 6: Listen for Agreement, Suggestions & Negatives",
+        "audioKey": "listening-pretest-paper-q24",
+        "script": [
+          {
+            "s": "W",
+            "t": "I think the new parking rules are unfair to students who live off campus."
+          },
+          {
+            "s": "M",
+            "t": "You can say that again."
+          },
+          {
+            "s": "N",
+            "t": "What does the man mean?"
+          }
+        ],
+        "prompt": "24. What does the man mean?",
+        "options": [
+          "(A) He strongly agrees with the woman.",
+          "(B) He lives on campus.",
+          "(C) He wants the woman to repeat what she said.",
+          "(D) He has not heard about the new rules."
+        ],
+        "correct": 0,
+        "explanation": "'You can say that again' adalah ungkapan setuju sepenuhnya, bukan permintaan untuk mengulang ucapan."
+      },
+      {
+        "id": "listening-pretest-paper-q25",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 1: Focus on the Second Line",
+        "audioKey": "listening-pretest-paper-q25",
+        "script": [
+          {
+            "s": "M",
+            "t": "Have you decided which apartment to rent?"
+          },
+          {
+            "s": "W",
+            "t": "I'm taking the one near campus. It costs more, but I won't need a car."
+          },
+          {
+            "s": "N",
+            "t": "What does the woman mean?"
+          }
+        ],
+        "prompt": "25. What does the woman mean?",
+        "options": [
+          "(A) She chose the apartment closer to campus.",
+          "(B) She will buy a car.",
+          "(C) She found a cheaper apartment.",
+          "(D) She has not decided yet."
+        ],
+        "correct": 0,
+        "explanation": "Kalimat kedua langsung menjawab: ia memilih apartemen dekat kampus walaupun lebih mahal."
+      },
+      {
+        "id": "listening-pretest-paper-q26",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 2: Choose Answers with Synonyms",
+        "audioKey": "listening-pretest-paper-q26",
+        "script": [
+          {
+            "s": "W",
+            "t": "Why is the road in front of the dorm closed?"
+          },
+          {
+            "s": "M",
+            "t": "They're repairing a broken water pipe."
+          },
+          {
+            "s": "N",
+            "t": "What does the man say?"
+          }
+        ],
+        "prompt": "26. What does the man say?",
+        "options": [
+          "(A) Students are washing their cars.",
+          "(B) A new road is being built.",
+          "(C) The dorm is being rebuilt.",
+          "(D) Workers are fixing a water line."
+        ],
+        "correct": 3,
+        "explanation": "'Repairing a broken water pipe' diparafrasekan menjadi 'fixing a water line'."
+      },
+      {
+        "id": "listening-pretest-paper-q27",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 4: Understand Idioms & Expressions",
+        "audioKey": "listening-pretest-paper-q27",
+        "script": [
+          {
+            "s": "M",
+            "t": "I've been studying for six hours straight."
+          },
+          {
+            "s": "W",
+            "t": "You should take a break before you burn out."
+          },
+          {
+            "s": "N",
+            "t": "What does the woman mean?"
+          }
+        ],
+        "prompt": "27. What does the woman mean?",
+        "options": [
+          "(A) The man should start a fire.",
+          "(B) The man is studying the wrong subject.",
+          "(C) The man might become too tired to continue.",
+          "(D) The man should turn off the lights."
+        ],
+        "correct": 2,
+        "explanation": "'Burn out' berarti kelelahan total. Opsi tentang api adalah jebakan makna harfiah."
+      },
+      {
+        "id": "listening-pretest-paper-q28",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 5: Draw Conclusions about Who, What & Where",
+        "audioKey": "listening-pretest-paper-q28",
+        "script": [
+          {
+            "s": "W",
+            "t": "Please fasten your seat belt. We'll be landing in about twenty minutes."
+          },
+          {
+            "s": "M",
+            "t": "Thank you. Could I have a glass of water before we land?"
+          },
+          {
+            "s": "N",
+            "t": "Where does this conversation most likely take place?"
+          }
+        ],
+        "prompt": "28. Where does this conversation most likely take place?",
+        "options": [
+          "(A) In a taxi",
+          "(B) On a train",
+          "(C) In a hotel",
+          "(D) On an airplane"
+        ],
+        "correct": 3,
+        "explanation": "'Fasten your seat belt' dan 'landing' menunjukkan percakapan di pesawat."
+      },
+      {
+        "id": "listening-pretest-paper-q29",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 6: Listen for Agreement, Suggestions & Negatives",
+        "audioKey": "listening-pretest-paper-q29",
+        "script": [
+          {
+            "s": "M",
+            "t": "I can't figure out how to use this new statistics software."
+          },
+          {
+            "s": "W",
+            "t": "Have you asked the lab assistant? She helped me last week."
+          },
+          {
+            "s": "N",
+            "t": "What does the woman suggest?"
+          }
+        ],
+        "prompt": "29. What does the woman suggest?",
+        "options": [
+          "(A) Asking her for help next week",
+          "(B) Getting help from the lab assistant",
+          "(C) Buying different software",
+          "(D) Giving up on the assignment"
+        ],
+        "correct": 1,
+        "explanation": "Pertanyaan 'Have you asked...?' di sini berfungsi sebagai saran untuk meminta bantuan asisten lab."
+      },
+      {
+        "id": "listening-pretest-paper-q30",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 6: Listen for Agreement, Suggestions & Negatives",
+        "audioKey": "listening-pretest-paper-q30",
+        "script": [
+          {
+            "s": "W",
+            "t": "When can we start using the new gym?"
+          },
+          {
+            "s": "M",
+            "t": "Not until the inspection is finished next month."
+          },
+          {
+            "s": "N",
+            "t": "What does the man mean?"
+          }
+        ],
+        "prompt": "30. What does the man mean?",
+        "options": [
+          "(A) The inspection was finished last month.",
+          "(B) The gym will open after an inspection next month.",
+          "(C) The gym is open now.",
+          "(D) The gym will never open."
+        ],
+        "correct": 1,
+        "explanation": "Pola 'not until...' berarti sesuatu baru terjadi setelah syarat terpenuhi: gym baru bisa dipakai setelah inspeksi selesai bulan depan."
+      },
+      {
+        "id": "listening-pretest-paper-q31",
+        "type": "listening",
+        "part": "B",
+        "partLabel": "Part B • Longer Conversations",
+        "skillTag": "Listening Skill 7: Identify the Topic of a Conversation",
+        "audioKey": "lt-pre-b1",
+        "talkId": "lt-pre-b1",
+        "talkTitle": "Conversation 1 • A Class Project (Questions 31–34)",
+        "prompt": "31. What are the speakers mainly discussing?",
+        "options": [
+          "(A) A survey about the library",
+          "(B) A job in marketing",
+          "(C) A group project for a class",
+          "(D) A dentist appointment"
+        ],
+        "correct": 2,
+        "explanation": "Kalimat pembuka langsung menyebut 'our marketing project', dan seluruh percakapan membahas pembagian tugas proyek itu."
+      },
+      {
+        "id": "listening-pretest-paper-q32",
+        "type": "listening",
+        "part": "B",
+        "partLabel": "Part B • Longer Conversations",
+        "skillTag": "Listening Skill 8: Follow Details in Order",
+        "audioKey": "lt-pre-b1",
+        "talkId": "lt-pre-b1",
+        "talkTitle": "Conversation 1 • A Class Project (Questions 31–34)",
+        "prompt": "32. Why was the woman surprised?",
+        "options": [
+          "(A) The library is closed on Monday.",
+          "(B) The professor canceled class on Wednesday.",
+          "(C) The project deadline had been changed to an earlier date.",
+          "(D) The man had not done any research."
+        ],
+        "correct": 2,
+        "explanation": "Ia mengira tenggatnya akhir bulan, ternyata dimajukan ('moved it up') ke Jumat depan."
+      },
+      {
+        "id": "listening-pretest-paper-q33",
+        "type": "listening",
+        "part": "B",
+        "partLabel": "Part B • Longer Conversations",
+        "skillTag": "Listening Skill 8: Follow Details in Order",
+        "audioKey": "lt-pre-b1",
+        "talkId": "lt-pre-b1",
+        "talkTitle": "Conversation 1 • A Class Project (Questions 31–34)",
+        "prompt": "33. What will the woman do for the project?",
+        "options": [
+          "(A) Reserve a room in the library",
+          "(B) Talk to the professor",
+          "(C) Write the survey questions",
+          "(D) Analyze the sales data"
+        ],
+        "correct": 2,
+        "explanation": "Pria menyarankan wanita merancang survei karena ia pandai menulis pertanyaan. Analisis data penjualan dikerjakan pria."
+      },
+      {
+        "id": "listening-pretest-paper-q34",
+        "type": "listening",
+        "part": "B",
+        "partLabel": "Part B • Longer Conversations",
+        "skillTag": "Listening Skill 8: Follow Details in Order",
+        "audioKey": "lt-pre-b1",
+        "talkId": "lt-pre-b1",
+        "talkTitle": "Conversation 1 • A Class Project (Questions 31–34)",
+        "prompt": "34. When will the speakers meet?",
+        "options": [
+          "(A) On Monday afternoon",
+          "(B) On Friday at three",
+          "(C) At the end of the month",
+          "(D) On Wednesday"
+        ],
+        "correct": 0,
+        "explanation": "Mereka sepakat bertemu hari Senin pukul tiga sore di perpustakaan. Detail ini muncul di akhir percakapan, sesuai urutan soal."
+      },
+      {
+        "id": "listening-pretest-paper-q35",
+        "type": "listening",
+        "part": "B",
+        "partLabel": "Part B • Longer Conversations",
+        "skillTag": "Listening Skill 7: Identify the Topic of a Conversation",
+        "audioKey": "lt-pre-b2",
+        "talkId": "lt-pre-b2",
+        "talkTitle": "Conversation 2 • A Summer Internship (Questions 35–38)",
+        "prompt": "35. What is the main topic of the conversation?",
+        "options": [
+          "(A) A job at the university library",
+          "(B) A change in the man's major",
+          "(C) A research paper on rivers",
+          "(D) A summer internship"
+        ],
+        "correct": 3,
+        "explanation": "Mahasiswa membuka percakapan dengan bertanya tentang 'summer internships', dan itulah topik utamanya."
+      },
+      {
+        "id": "listening-pretest-paper-q36",
+        "type": "listening",
+        "part": "B",
+        "partLabel": "Part B • Longer Conversations",
+        "skillTag": "Listening Skill 8: Follow Details in Order",
+        "audioKey": "lt-pre-b2",
+        "talkId": "lt-pre-b2",
+        "talkTitle": "Conversation 2 • A Summer Internship (Questions 35–38)",
+        "prompt": "36. What would the interns at the water department do?",
+        "options": [
+          "(A) Build new water pipes",
+          "(B) Test the quality of river water",
+          "(C) Write city reports",
+          "(D) Teach science classes"
+        ],
+        "correct": 1,
+        "explanation": "Profesor menjelaskan bahwa peserta magang menguji kualitas air di sungai-sungai setempat."
+      },
+      {
+        "id": "listening-pretest-paper-q37",
+        "type": "listening",
+        "part": "B",
+        "partLabel": "Part B • Longer Conversations",
+        "skillTag": "Listening Skill 8: Follow Details in Order",
+        "audioKey": "lt-pre-b2",
+        "talkId": "lt-pre-b2",
+        "talkTitle": "Conversation 2 • A Summer Internship (Questions 35–38)",
+        "prompt": "37. When are applications due?",
+        "options": [
+          "(A) Next week",
+          "(B) On March first",
+          "(C) On the first day of class",
+          "(D) At the end of the summer"
+        ],
+        "correct": 1,
+        "explanation": "Tenggat pendaftaran disebutkan dengan jelas: 'due March first'."
+      },
+      {
+        "id": "listening-pretest-paper-q38",
+        "type": "listening",
+        "part": "B",
+        "partLabel": "Part B • Longer Conversations",
+        "skillTag": "Listening Skill 8: Follow Details in Order",
+        "audioKey": "lt-pre-b2",
+        "talkId": "lt-pre-b2",
+        "talkTitle": "Conversation 2 • A Summer Internship (Questions 35–38)",
+        "prompt": "38. What does the professor ask the man to do?",
+        "options": [
+          "(A) Send her a copy of his essay",
+          "(B) Call the water department",
+          "(C) Find another professor to write a letter",
+          "(D) Apply for a different internship"
+        ],
+        "correct": 0,
+        "explanation": "Profesor bersedia menulis surat rekomendasi dan meminta salinan esai pria agar bisa menyebut tujuannya."
+      },
+      {
+        "id": "listening-pretest-paper-q39",
+        "type": "listening",
+        "part": "C",
+        "partLabel": "Part C • Talks",
+        "skillTag": "Listening Skill 9: Identify the Topic & Context of a Talk",
+        "audioKey": "lt-pre-c1",
+        "talkId": "lt-pre-c1",
+        "talkTitle": "Talk 1 • A Library Orientation (Questions 39–42)",
+        "prompt": "39. Who is most likely giving this talk?",
+        "options": [
+          "(A) A history professor",
+          "(B) A computer technician",
+          "(C) A library tour guide",
+          "(D) A bookstore owner"
+        ],
+        "correct": 2,
+        "explanation": "Pembicara menyambut pendengar di perpustakaan dan berkata 'before we begin the tour', jadi ia pemandu tur perpustakaan."
+      },
+      {
+        "id": "listening-pretest-paper-q40",
+        "type": "listening",
+        "part": "C",
+        "partLabel": "Part C • Talks",
+        "skillTag": "Listening Skill 10: Note Key Details in a Talk",
+        "audioKey": "lt-pre-c1",
+        "talkId": "lt-pre-c1",
+        "talkTitle": "Talk 1 • A Library Orientation (Questions 39–42)",
+        "prompt": "40. When does the library close on weekdays?",
+        "options": [
+          "(A) At six in the evening",
+          "(B) At ten at night",
+          "(C) At eleven at night",
+          "(D) At midnight"
+        ],
+        "correct": 2,
+        "explanation": "Senin sampai Jumat perpustakaan buka pukul tujuh pagi sampai sebelas malam. Pukul enam adalah jam tutup akhir pekan."
+      },
+      {
+        "id": "listening-pretest-paper-q41",
+        "type": "listening",
+        "part": "C",
+        "partLabel": "Part C • Talks",
+        "skillTag": "Listening Skill 10: Note Key Details in a Talk",
+        "audioKey": "lt-pre-c1",
+        "talkId": "lt-pre-c1",
+        "talkTitle": "Talk 1 • A Library Orientation (Questions 39–42)",
+        "prompt": "41. What can students do on the second floor?",
+        "options": [
+          "(A) Talk to reference librarians",
+          "(B) Study in complete silence",
+          "(C) Use group study rooms they have reserved",
+          "(D) Print their papers"
+        ],
+        "correct": 2,
+        "explanation": "Ruang belajar kelompok ada di lantai dua dan bisa dipesan online. Meja referensi ada di lantai satu, area hening di lantai tiga."
+      },
+      {
+        "id": "listening-pretest-paper-q42",
+        "type": "listening",
+        "part": "C",
+        "partLabel": "Part C • Talks",
+        "skillTag": "Listening Skill 10: Note Key Details in a Talk",
+        "audioKey": "lt-pre-c1",
+        "talkId": "lt-pre-c1",
+        "talkTitle": "Talk 1 • A Library Orientation (Questions 39–42)",
+        "prompt": "42. How can students pay for printing?",
+        "options": [
+          "(A) With cash at the reference desk",
+          "(B) Online before they arrive",
+          "(C) Printing is free on the third floor.",
+          "(D) With their student ID cards"
+        ],
+        "correct": 3,
+        "explanation": "Printer di dekat pintu utama menerima kartu identitas mahasiswa ('student ID card')."
+      },
+      {
+        "id": "listening-pretest-paper-q43",
+        "type": "listening",
+        "part": "C",
+        "partLabel": "Part C • Talks",
+        "skillTag": "Listening Skill 9: Identify the Topic & Context of a Talk",
+        "audioKey": "lt-pre-c2",
+        "talkId": "lt-pre-c2",
+        "talkTitle": "Talk 2 • A Lecture on Ocean Tides (Questions 43–46)",
+        "prompt": "43. What is the main topic of the lecture?",
+        "options": [
+          "(A) Safety at the beach",
+          "(B) The seasons of the year",
+          "(C) How the Moon was formed",
+          "(D) The causes of ocean tides"
+        ],
+        "correct": 3,
+        "explanation": "Dosen menyatakan topiknya di awal: 'Today I want to apply that idea to ... ocean tides.'"
+      },
+      {
+        "id": "listening-pretest-paper-q44",
+        "type": "listening",
+        "part": "C",
+        "partLabel": "Part C • Talks",
+        "skillTag": "Listening Skill 10: Note Key Details in a Talk",
+        "audioKey": "lt-pre-c2",
+        "talkId": "lt-pre-c2",
+        "talkTitle": "Talk 2 • A Lecture on Ocean Tides (Questions 43–46)",
+        "prompt": "44. According to the professor, what mainly causes tides?",
+        "options": [
+          "(A) Wind over the ocean",
+          "(B) Rain from storms",
+          "(C) The Moon's gravity",
+          "(D) The Earth's heat"
+        ],
+        "correct": 2,
+        "explanation": "Pasang surut 'caused mainly by the gravitational pull of the Moon', yaitu gaya tarik gravitasi Bulan."
+      },
+      {
+        "id": "listening-pretest-paper-q45",
+        "type": "listening",
+        "part": "C",
+        "partLabel": "Part C • Talks",
+        "skillTag": "Listening Skill 10: Note Key Details in a Talk",
+        "audioKey": "lt-pre-c2",
+        "talkId": "lt-pre-c2",
+        "talkTitle": "Talk 2 • A Lecture on Ocean Tides (Questions 43–46)",
+        "prompt": "45. How many high tides do most coastal areas have each day?",
+        "options": [
+          "(A) Two",
+          "(B) Three",
+          "(C) Four",
+          "(D) One"
+        ],
+        "correct": 0,
+        "explanation": "Karena ada dua tonjolan air, sebagian besar wilayah pesisir mengalami dua kali pasang naik setiap hari."
+      },
+      {
+        "id": "listening-pretest-paper-q46",
+        "type": "listening",
+        "part": "C",
+        "partLabel": "Part C • Talks",
+        "skillTag": "Listening Skill 10: Note Key Details in a Talk",
+        "audioKey": "lt-pre-c2",
+        "talkId": "lt-pre-c2",
+        "talkTitle": "Talk 2 • A Lecture on Ocean Tides (Questions 43–46)",
+        "prompt": "46. What does the professor say about spring tides?",
+        "options": [
+          "(A) They are weaker than normal tides.",
+          "(B) They happen only in the spring.",
+          "(C) They are caused only by the Sun.",
+          "(D) They occur when the Sun and the Moon line up."
+        ],
+        "correct": 3,
+        "explanation": "Spring tides terjadi saat Matahari dan Bulan sejajar (bulan baru dan bulan purnama), dan namanya tidak berhubungan dengan musim semi."
+      },
+      {
+        "id": "listening-pretest-paper-q47",
+        "type": "listening",
+        "part": "C",
+        "partLabel": "Part C • Talks",
+        "skillTag": "Listening Skill 9: Identify the Topic & Context of a Talk",
+        "audioKey": "lt-pre-c3",
+        "talkId": "lt-pre-c3",
+        "talkTitle": "Talk 3 • A New Recycling Program (Questions 47–50)",
+        "prompt": "47. What is the purpose of the talk?",
+        "options": [
+          "(A) To explain a new recycling program",
+          "(B) To announce a new dining hall",
+          "(C) To describe the history of the university",
+          "(D) To ask students to work in the gardens"
+        ],
+        "correct": 0,
+        "explanation": "Pembicara langsung menyebut tujuannya: 'to explain our new recycling program'."
+      },
+      {
+        "id": "listening-pretest-paper-q48",
+        "type": "listening",
+        "part": "C",
+        "partLabel": "Part C • Talks",
+        "skillTag": "Listening Skill 10: Note Key Details in a Talk",
+        "audioKey": "lt-pre-c3",
+        "talkId": "lt-pre-c3",
+        "talkTitle": "Talk 3 • A New Recycling Program (Questions 47–50)",
+        "prompt": "48. What change does the speaker describe?",
+        "options": [
+          "(A) Students must now sort recycling into three bins.",
+          "(B) Food waste can go in the blue bins.",
+          "(C) Paper, plastic, and glass can be placed in one bin.",
+          "(D) Recycling bins will be removed from classrooms."
+        ],
+        "correct": 2,
+        "explanation": "Dulu sampah harus dipilah ke tiga tempat; mulai minggu depan kertas, plastik, dan kaca masuk ke satu tempat sampah biru yang sama."
+      },
+      {
+        "id": "listening-pretest-paper-q49",
+        "type": "listening",
+        "part": "C",
+        "partLabel": "Part C • Talks",
+        "skillTag": "Listening Skill 10: Note Key Details in a Talk",
+        "audioKey": "lt-pre-c3",
+        "talkId": "lt-pre-c3",
+        "talkTitle": "Talk 3 • A New Recycling Program (Questions 47–50)",
+        "prompt": "49. What will happen to food waste?",
+        "options": [
+          "(A) It will be used as compost for campus gardens.",
+          "(B) It will be burned for energy.",
+          "(C) It will be sent to landfills.",
+          "(D) It will be sold to local farms."
+        ],
+        "correct": 0,
+        "explanation": "Sisa makanan dimasukkan ke tempat sampah hijau lalu dijadikan kompos untuk kebun universitas."
+      },
+      {
+        "id": "listening-pretest-paper-q50",
+        "type": "listening",
+        "part": "C",
+        "partLabel": "Part C • Talks",
+        "skillTag": "Listening Skill 10: Note Key Details in a Talk",
+        "audioKey": "lt-pre-c3",
+        "talkId": "lt-pre-c3",
+        "talkTitle": "Talk 3 • A New Recycling Program (Questions 47–50)",
+        "prompt": "50. What is the program's goal?",
+        "options": [
+          "(A) To recruit two thousand volunteers",
+          "(B) To reduce landfill waste by half in three years",
+          "(C) To build a new student center",
+          "(D) To open more dining halls"
+        ],
+        "correct": 1,
+        "explanation": "Targetnya memangkas sampah ke TPA menjadi setengahnya dalam tiga tahun. Angka 'two thousand' adalah jumlah ton sampah, bukan relawan."
+      }
+    ]
+  },
+  {
+    "id": "listening-set-1",
+    "category": "Latihan Terfokus (Cuplikan)",
+    "filterGroup": "listening-all",
+    "section": "Listening",
+    "title": "Paket Listening 1: Short Dialogues (Part A) — Pemanasan",
+    "subtitle": "10 dialog pendek untuk melatih Skill 1–6: kalimat kedua, sinonim, bunyi mirip, idiom, kesimpulan, dan ekspresi persetujuan/saran.",
+    "recommendedMinutes": 7,
+    "skillRange": "Listening Skills 1–6 (Part A)",
+    "questions": [
+      {
+        "id": "listening-set-1-q1",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 1: Focus on the Second Line",
+        "audioKey": "listening-set-1-q1",
+        "script": [
+          {
+            "s": "W",
+            "t": "Are you coming to the study group tonight?"
+          },
+          {
+            "s": "M",
+            "t": "I have to work late at the bookstore, so I'll have to skip it this time."
+          },
+          {
+            "s": "N",
+            "t": "What does the man mean?"
+          }
+        ],
+        "prompt": "1. What does the man mean?",
+        "options": [
+          "(A) He will meet the group at the bookstore.",
+          "(B) He wants to start a new study group.",
+          "(C) He works at the bookstore every morning.",
+          "(D) He will not attend the study group tonight."
+        ],
+        "correct": 3,
+        "explanation": "'Skip it this time' berarti ia tidak akan datang ke kelompok belajar malam ini."
+      },
+      {
+        "id": "listening-set-1-q2",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 3: Avoid Similar Sounds",
+        "audioKey": "listening-set-1-q2",
+        "script": [
+          {
+            "s": "M",
+            "t": "Did you buy the coat you liked?"
+          },
+          {
+            "s": "W",
+            "t": "No, it was too expensive, so I bought a cheaper one at the other store."
+          },
+          {
+            "s": "N",
+            "t": "What does the woman mean?"
+          }
+        ],
+        "prompt": "2. What does the woman mean?",
+        "options": [
+          "(A) She went to the coast.",
+          "(B) She bought a different coat.",
+          "(C) She sold her boat.",
+          "(D) She did not go shopping."
+        ],
+        "correct": 1,
+        "explanation": "Ia membeli mantel lain yang lebih murah. Kata 'coast' dan 'boat' adalah jebakan bunyi mirip dengan 'coat'."
+      },
+      {
+        "id": "listening-set-1-q3",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 2: Choose Answers with Synonyms",
+        "audioKey": "listening-set-1-q3",
+        "script": [
+          {
+            "s": "W",
+            "t": "How was your trip to the mountains?"
+          },
+          {
+            "s": "M",
+            "t": "The views were amazing, but the weather was terrible the whole time."
+          },
+          {
+            "s": "N",
+            "t": "What does the man say about the trip?"
+          }
+        ],
+        "prompt": "3. What does the man say about the trip?",
+        "options": [
+          "(A) He did not enjoy the views.",
+          "(B) The scenery was beautiful, but the weather was bad.",
+          "(C) He could not reach the mountains.",
+          "(D) The weather was perfect."
+        ],
+        "correct": 1,
+        "explanation": "'Views were amazing' menjadi 'scenery was beautiful', dan 'weather was terrible' menjadi 'weather was bad'."
+      },
+      {
+        "id": "listening-set-1-q4",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 4: Understand Idioms & Expressions",
+        "audioKey": "listening-set-1-q4",
+        "script": [
+          {
+            "s": "M",
+            "t": "I heard you got the scholarship!"
+          },
+          {
+            "s": "W",
+            "t": "Yes, I'm on cloud nine."
+          },
+          {
+            "s": "N",
+            "t": "What does the woman mean?"
+          }
+        ],
+        "prompt": "4. What does the woman mean?",
+        "options": [
+          "(A) She is flying somewhere soon.",
+          "(B) She is extremely happy.",
+          "(C) She has not heard the news yet.",
+          "(D) She is worried about the weather."
+        ],
+        "correct": 1,
+        "explanation": "Idiom 'on cloud nine' berarti sangat bahagia."
+      },
+      {
+        "id": "listening-set-1-q5",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 5: Draw Conclusions about Who, What & Where",
+        "audioKey": "listening-set-1-q5",
+        "script": [
+          {
+            "s": "W",
+            "t": "Could you check if this book is available in the reference section?"
+          },
+          {
+            "s": "M",
+            "t": "Let me look it up in the catalog. Yes, it's on the second floor, aisle twelve."
+          },
+          {
+            "s": "N",
+            "t": "Where does this conversation most likely take place?"
+          }
+        ],
+        "prompt": "5. Where does this conversation most likely take place?",
+        "options": [
+          "(A) In a library",
+          "(B) In a classroom",
+          "(C) In a grocery store",
+          "(D) In a post office"
+        ],
+        "correct": 0,
+        "explanation": "'Reference section' dan 'catalog' adalah kata kunci perpustakaan."
+      },
+      {
+        "id": "listening-set-1-q6",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 6: Listen for Agreement, Suggestions & Negatives",
+        "audioKey": "listening-set-1-q6",
+        "script": [
+          {
+            "s": "M",
+            "t": "I'm not going to the game in this rain."
+          },
+          {
+            "s": "W",
+            "t": "Neither am I."
+          },
+          {
+            "s": "N",
+            "t": "What does the woman mean?"
+          }
+        ],
+        "prompt": "6. What does the woman mean?",
+        "options": [
+          "(A) She likes playing in the rain.",
+          "(B) She is going to the game alone.",
+          "(C) She is not going to the game either.",
+          "(D) She does not know about the game."
+        ],
+        "correct": 2,
+        "explanation": "'Neither am I' menyetujui pernyataan negatif: ia juga tidak akan pergi."
+      },
+      {
+        "id": "listening-set-1-q7",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 1: Focus on the Second Line",
+        "audioKey": "listening-set-1-q7",
+        "script": [
+          {
+            "s": "W",
+            "t": "Is Professor Kim's office on this floor?"
+          },
+          {
+            "s": "M",
+            "t": "It used to be, but she moved to the new science building last month."
+          },
+          {
+            "s": "N",
+            "t": "What does the man imply?"
+          }
+        ],
+        "prompt": "7. What does the man imply?",
+        "options": [
+          "(A) The science building is closed.",
+          "(B) The professor's office is no longer on this floor.",
+          "(C) The professor left the university.",
+          "(D) The woman is on the wrong campus."
+        ],
+        "correct": 1,
+        "explanation": "'It used to be' berarti dulu di lantai ini, tetapi sekarang sudah pindah."
+      },
+      {
+        "id": "listening-set-1-q8",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 3: Avoid Similar Sounds",
+        "audioKey": "listening-set-1-q8",
+        "script": [
+          {
+            "s": "M",
+            "t": "Have you finished the lab report?"
+          },
+          {
+            "s": "W",
+            "t": "Almost. I just need to add the graphs."
+          },
+          {
+            "s": "N",
+            "t": "What does the woman mean?"
+          }
+        ],
+        "prompt": "8. What does the woman mean?",
+        "options": [
+          "(A) She left her report in the lab.",
+          "(B) She needs to include some charts.",
+          "(C) She laughed at the report.",
+          "(D) She is cutting the grass."
+        ],
+        "correct": 1,
+        "explanation": "'Add the graphs' sama dengan menambahkan grafik ('charts'). Kata 'grass' dan 'laughed' dipakai sebagai jebakan bunyi."
+      },
+      {
+        "id": "listening-set-1-q9",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 6: Listen for Agreement, Suggestions & Negatives",
+        "audioKey": "listening-set-1-q9",
+        "script": [
+          {
+            "s": "W",
+            "t": "I'm always tired in my eight o'clock class."
+          },
+          {
+            "s": "M",
+            "t": "Maybe you should go to bed earlier."
+          },
+          {
+            "s": "N",
+            "t": "What does the man suggest?"
+          }
+        ],
+        "prompt": "9. What does the man suggest?",
+        "options": [
+          "(A) Dropping the class",
+          "(B) Drinking more coffee",
+          "(C) Changing to a later class",
+          "(D) Going to sleep earlier"
+        ],
+        "correct": 3,
+        "explanation": "'Maybe you should...' adalah ungkapan saran: tidur lebih awal."
+      },
+      {
+        "id": "listening-set-1-q10",
+        "type": "listening",
+        "part": "A",
+        "partLabel": "Part A • Short Dialogues",
+        "skillTag": "Listening Skill 4: Understand Idioms & Expressions",
+        "audioKey": "listening-set-1-q10",
+        "script": [
+          {
+            "s": "M",
+            "t": "Did you understand the professor's explanation of the theory?"
+          },
+          {
+            "s": "W",
+            "t": "Not really. It was over my head."
+          },
+          {
+            "s": "N",
+            "t": "What does the woman mean?"
+          }
+        ],
+        "prompt": "10. What does the woman mean?",
+        "options": [
+          "(A) The professor stood above her.",
+          "(B) She hit her head.",
+          "(C) The explanation was too difficult for her.",
+          "(D) She understood it completely."
+        ],
+        "correct": 2,
+        "explanation": "Idiom 'over my head' berarti terlalu sulit untuk dipahami."
+      }
+    ]
+  }
+];
+
+    // ============================================================================
+    // SECTION 1: LISTENING COMPREHENSION (10 SKILLS + INTERACTIVE LISTENING LAB)
+    // Seluruh naskah dan soal Listening ditulis orisinal untuk aplikasi ini.
+    // Audio dibacakan oleh suara bawaan browser (Web Speech API / text-to-speech),
+    // jadi tidak perlu file MP3. Jika kelak tersedia rekaman asli, isi properti
+    // "audioSrc" pada soal atau talk dan pemutar akan memakai file tersebut.
+    // Penanda di naskah lab: [[k:...]] kata kunci, [[t:...]] jebakan, [[c:...]] petunjuk jawaban.
+    // ============================================================================
+    const LISTENING_GROUPS = [
+      {
+        id: "listen-a1",
+        badge: "Skills 1–3",
+        title: "Part A: Short Dialogues — Strategi Dasar",
+        partLabel: "Part A • Short Dialogues",
+        skills: [
+          {
+            num: 1,
+            name: "Focus on the Second Line",
+            questionTypes: ["What does the man mean?", "What does the woman say?", "What does the man imply?"],
+            focus: "Kalimat pembicara kedua. Pembicara pertama biasanya hanya memberi konteks.",
+            steps: [
+              "Dengarkan kalimat pertama untuk menangkap konteks (siapa dan tentang apa).",
+              "Pusatkan perhatian penuh pada respons pembicara kedua.",
+              "Waspadai penanda seperti 'but', 'actually', atau 'I'd love to, but...' karena jawaban sering muncul setelahnya.",
+              "Pilih opsi yang maknanya sama dengan respons tersebut."
+            ]
+          },
+          {
+            num: 2,
+            name: "Choose Answers with Synonyms",
+            questionTypes: ["What does the woman mean?", "What does the man say about...?"],
+            focus: "Parafrasa dari kata kunci pada kalimat kedua.",
+            steps: [
+              "Tangkap kata kunci di kalimat kedua (mis. 'went better than I expected').",
+              "Cari opsi yang menyatakan ide yang sama dengan kata berbeda ('more successful than she thought').",
+              "Curigai opsi yang mengulang kata yang persis sama dengan audio, karena sering kali itu jebakan."
+            ]
+          },
+          {
+            num: 3,
+            name: "Avoid Similar Sounds",
+            questionTypes: ["What does the man suggest?", "What does the woman tell the man to do?"],
+            focus: "Kata yang bunyinya mirip: glasses/class, coat/coast, fifteen/fifty, Tuesday/Thursday.",
+            steps: [
+              "Pahami makna kalimat utuh, jangan hanya menangkap satu kata.",
+              "Jika sebuah opsi memuat kata yang bunyinya mirip dengan kata di audio, periksa ulang maknanya.",
+              "Perhatikan angka dan hari yang bunyinya berdekatan (-teen vs -ty, Tuesday vs Thursday)."
+            ]
+          }
+        ],
+        labTitle: "Dialog: Rencana ke Perpustakaan",
+        labLines: [
+          { s: "W", t: "Are you going to the library to work on the chemistry report tonight?" },
+          { s: "M", t: "[[c:I'd love to, but]] I promised to help my roommate [[k:pack]] his [[t:clothes]] [[k:for the move]]." },
+          { s: "N", t: "What does the man mean?" }
+        ],
+        labNotes: [
+          { kind: "clue", text: "'I'd love to, but...' adalah pola penolakan halus. Jawaban sebenarnya ada setelah kata 'but' pada kalimat pembicara kedua (Skill 1)." },
+          { kind: "key", text: "'Pack his clothes for the move' berarti membantu teman sekamar bersiap pindah. Jawaban benar memakai parafrasa: 'get ready to move' (Skill 2)." },
+          { kind: "trap", text: "'Clothes' terdengar mirip 'close'. Opsi tentang perpustakaan yang tutup ('close') adalah jebakan bunyi mirip (Skill 3)." }
+        ],
+        interactiveQuiz: {
+          question: "What does the man mean?",
+          options: [
+            "The library will close early tonight.",
+            "He is going to help his roommate get ready to move.",
+            "He wants to buy some new clothes.",
+            "He loves working on chemistry reports."
+          ],
+          correctIndex: 1,
+          explanation: "Kalimat kedua berisi penolakan ('I'd love to, but...') beserta alasannya: membantu teman sekamar berkemas untuk pindahan. Opsi tentang perpustakaan tutup memakai jebakan bunyi 'clothes/close', sedangkan opsi tentang laporan kimia hanya mengulang kata yang terdengar."
+        }
+      },
+      {
+        id: "listen-a2",
+        badge: "Skills 4–6",
+        title: "Part A: Short Dialogues — Idiom, Kesimpulan & Ekspresi",
+        partLabel: "Part A • Short Dialogues",
+        skills: [
+          {
+            num: 4,
+            name: "Understand Idioms & Expressions",
+            questionTypes: ["What does the man mean?", "What does the woman imply?"],
+            focus: "Ungkapan idiomatik di kalimat kedua: 'a piece of cake', 'call it a day', 'on cloud nine', 'it's on me'.",
+            steps: [
+              "Sadari bahwa frasa tersebut idiom, bukan makna harfiah.",
+              "Ingat arti idiom umum (mudah, berhenti, sangat senang, mentraktir).",
+              "Hindari opsi yang memakai makna literal (kue, awan, telepon)."
+            ]
+          },
+          {
+            num: 5,
+            name: "Draw Conclusions about Who, What & Where",
+            questionTypes: ["Who is the man most likely?", "Where does this conversation probably take place?", "What will the woman probably do next?"],
+            focus: "Kata konteks: deposit/check (bank), seat belt/landing (pesawat), open wide/tooth (dokter gigi).",
+            steps: [
+              "Kumpulkan dua atau tiga kata kunci yang mengarah ke satu tempat atau profesi.",
+              "Gabungkan petunjuk dari kedua pembicara.",
+              "Pilih tempat atau profesi yang cocok dengan semua petunjuk, bukan hanya satu kata."
+            ]
+          },
+          {
+            num: 6,
+            name: "Listen for Agreement, Suggestions & Negatives",
+            questionTypes: ["What does the woman suggest?", "What does the man mean?", "How does the woman feel about...?"],
+            focus: "Ungkapan setuju (So do I, Neither do I, You can say that again), saran (Why don't you..., Maybe you should...), dan negatif khusus (not until, never ... such).",
+            steps: [
+              "Kenali pola setuju untuk kalimat positif ('So do I', 'Me too') dan negatif ('Neither do I', 'Me neither').",
+              "Ubah pertanyaan saran ('Why don't you...?') menjadi saran langsung.",
+              "Pahami negatif yang bermakna kuat: 'never ... such' berarti sangat, 'not until' berarti baru setelah."
+            ]
+          }
+        ],
+        labTitle: "Dialog: Tugas Statistik",
+        labLines: [
+          { s: "M", t: "This statistics assignment is taking forever. I've been working on it since lunch." },
+          { s: "W", t: "[[c:Why don't you]] [[k:call it a day]] and look at it again tomorrow morning with a [[t:fresh]] mind?" },
+          { s: "N", t: "What does the woman suggest the man do?" }
+        ],
+        labNotes: [
+          { kind: "clue", text: "'Why don't you...?' bukan pertanyaan sungguhan, melainkan ungkapan saran (Skill 6)." },
+          { kind: "key", text: "'Call it a day' adalah idiom yang berarti berhenti bekerja untuk hari itu (Skill 4)." },
+          { kind: "trap", text: "Opsi yang mengulang kata 'call' atau 'fresh' adalah jebakan karena hanya mengambil kata, bukan makna." }
+        ],
+        interactiveQuiz: {
+          question: "What does the woman suggest the man do?",
+          options: [
+            "Call his professor today",
+            "Finish the assignment before lunch",
+            "Ask someone for a fresh copy",
+            "Stop working for now"
+          ],
+          correctIndex: 3,
+          explanation: "'Why don't you call it a day' adalah saran untuk berhenti bekerja sekarang dan melanjutkan besok pagi. Opsi tentang menelepon profesor dan salinan baru ('fresh copy') hanya meminjam kata 'call' dan 'fresh' dari audio."
+        }
+      },
+      {
+        id: "listen-b",
+        badge: "Skills 7–8",
+        title: "Part B: Longer Conversations",
+        partLabel: "Part B • Longer Conversations",
+        skills: [
+          {
+            num: 7,
+            name: "Identify the Topic of a Conversation",
+            questionTypes: ["What are the speakers mainly discussing?", "What is the main topic of the conversation?", "What is the woman's problem?"],
+            focus: "Beberapa kalimat pertama percakapan.",
+            steps: [
+              "Baca cepat opsi jawaban sebelum audio dimulai.",
+              "Dengarkan baik-baik bagian awal, karena topik dan masalah hampir selalu disebut di sana.",
+              "Pilih opsi yang mencakup seluruh percakapan, bukan detail kecil."
+            ]
+          },
+          {
+            num: 8,
+            name: "Follow Details in Order",
+            questionTypes: ["When will the speakers meet?", "What will the woman do?", "Why was the man surprised?"],
+            focus: "Detail muncul sesuai urutan soal di sepanjang percakapan.",
+            steps: [
+              "Lihat semua soal untuk percakapan itu sebelum mendengarkan, jika memungkinkan.",
+              "Ikuti alurnya: soal pertama di awal, soal terakhir di akhir percakapan.",
+              "Catat kata kunci singkat (angka, hari, nama, keputusan)."
+            ]
+          }
+        ],
+        labTitle: "Percakapan: Masalah Kamar Asrama",
+        labLines: [
+          { s: "M", t: "Hi, Lisa. You look worried. Is everything all right?" },
+          { s: "W", t: "Not really. [[k:The housing office just told me my dorm room won't be ready until the second week of the semester.]]" },
+          { s: "M", t: "That's frustrating. Where are you going to stay until then?" },
+          { s: "W", t: "They offered me a [[c:temporary room in the graduate building]], but it's on the other side of campus, and all my classes are near the science hall." },
+          { s: "M", t: "You know, the [[c:campus shuttle]] stops right in front of the graduate building. It runs every ten minutes in the morning." },
+          { s: "W", t: "Really? I didn't know that. That would make the trip a lot easier." },
+          { s: "M", t: "And it's free with your [[t:student ID]]." },
+          { s: "W", t: "Great. Then [[c:I'll accept the temporary room and take the shuttle.]]" }
+        ],
+        labNotes: [
+          { kind: "key", text: "Topik dan masalah utama muncul di awal percakapan: kamar asrama belum siap saat semester dimulai (Skill 7)." },
+          { kind: "clue", text: "Detail muncul berurutan: kamar sementara, lalu shuttle kampus, lalu keputusan menerima kamar sementara (Skill 8)." },
+          { kind: "trap", text: "Kartu mahasiswa ('student ID') hanya detail kecil. Opsi tentang kartu mahasiswa yang hilang adalah jebakan karena meminjam kata yang terdengar." }
+        ],
+        interactiveQuiz: {
+          question: "What is the woman's problem?",
+          options: [
+            "She has lost her student ID.",
+            "She missed the shuttle to the science hall.",
+            "Her room will not be ready when classes start.",
+            "She cannot afford a room in the graduate building."
+          ],
+          correctIndex: 2,
+          explanation: "Masalahnya disebut di awal percakapan: kamar asramanya baru siap pada minggu kedua semester. Shuttle dan kartu mahasiswa hanya detail pendukung yang muncul belakangan."
+        }
+      },
+      {
+        id: "listen-c",
+        badge: "Skills 9–10",
+        title: "Part C: Talks",
+        partLabel: "Part C • Talks",
+        skills: [
+          {
+            num: 9,
+            name: "Identify the Topic & Context of a Talk",
+            questionTypes: ["What is the main topic of the talk?", "Who is most likely giving the talk?", "What is the purpose of the talk?"],
+            focus: "Kalimat pembuka talk: salam, perkenalan, dan 'Today we're going to...'.",
+            steps: [
+              "Dengarkan siapa pembicaranya dan di mana (kuliah, tur, pengumuman).",
+              "Tangkap kalimat topik ('Today I want to talk about...').",
+              "Pilih opsi yang cukup luas untuk mencakup seluruh talk."
+            ]
+          },
+          {
+            num: 10,
+            name: "Note Key Details in a Talk",
+            questionTypes: ["According to the speaker, ...?", "When does ...?", "What does the speaker say about ...?"],
+            focus: "Angka, waktu, nama, urutan proses, dan definisi istilah.",
+            steps: [
+              "Buat catatan singkat berupa kata kunci saat mendengarkan.",
+              "Ingat bahwa soal biasanya mengikuti urutan informasi dalam talk.",
+              "Bedakan angka atau waktu yang mirip (mis. jam buka hari kerja vs. akhir pekan)."
+            ]
+          }
+        ],
+        labTitle: "Kuliah Singkat: Tarian Lebah Madu",
+        labLines: [
+          { s: "W", t: "[[k:Good morning, everyone. Today we're going to look at how honeybees share information about food.]]" },
+          { s: "W", t: "When a worker bee finds a good source of flowers, she returns to the hive and performs what scientists call a [[c:waggle dance]]." },
+          { s: "W", t: "[[c:The direction of the dance]] tells the other bees which way to fly, compared with the position of the sun." },
+          { s: "W", t: "[[c:The length of the dance]] tells them how far away the flowers are: the longer the dance, the greater the distance." },
+          { s: "W", t: "Researchers described this behavior in detail in the twentieth century, and it remains one of the best-known examples of animal communication." },
+          { s: "W", t: "[[t:For next week, please read chapter six]], which explains how scientists tested these ideas." }
+        ],
+        labNotes: [
+          { kind: "key", text: "Kalimat pembuka memberi konteks (kuliah: 'Good morning, everyone') dan topik: cara lebah madu berbagi informasi tentang makanan (Skill 9)." },
+          { kind: "clue", text: "Catat detail kunci secara singkat: waggle dance → arah tarian = arah terbang relatif terhadap matahari, lama tarian = jarak (Skill 10)." },
+          { kind: "trap", text: "Tugas membaca bab enam hanya penutup kuliah, bukan topik utama." }
+        ],
+        interactiveQuiz: {
+          question: "What is the main topic of the talk?",
+          options: [
+            "How honeybees communicate the location of food",
+            "How bees produce honey",
+            "Why bees are attracted to the sun",
+            "How scientists build artificial hives"
+          ],
+          correctIndex: 0,
+          explanation: "Dosen menyebut topiknya di kalimat pembuka: bagaimana lebah madu berbagi informasi tentang makanan. Matahari hanya disebut sebagai patokan arah tarian, bukan topik utama."
+        }
+      }
+    ];
+
+    const LISTENING_SPEAKER_LABELS = { M: "Pria", W: "Wanita", N: "Narator" };
+
+    const LISTENING_AUDIO_FAIL_HTML = "⚠️ <strong>Suara tidak keluar dari browser.</strong> Transkrip dibuka sebagai gantinya. Coba: (1) buka situs/file ini langsung di Chrome atau Edge, bukan di jendela pratinjau; (2) pastikan volume menyala dan tab tidak dibisukan; (3) di Windows, cek Settings → Time &amp; language → Speech dan pastikan suara bahasa Inggris terpasang; lalu tekan ▶ Putar Audio lagi.";
+
+    function listenEsc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function stripListeningMarkers(text) {
+      return String(text || "").replace(/\[\[(?:k|t|c):(.+?)\]\]/g, "$1");
+    }
+
+    function renderListeningMarkedText(text, flags) {
+      const cls = {
+        k: "bg-indigo-100 text-indigo-950 font-semibold border-b-2 border-indigo-500 rounded px-0.5",
+        t: "bg-rose-100 text-rose-950 font-semibold border-b-2 border-rose-500 rounded px-0.5",
+        c: "bg-amber-100 text-amber-950 font-semibold border-b-2 border-amber-500 rounded px-0.5"
+      };
+      const flagName = { k: "key", t: "trap", c: "clue" };
+      const parts = [];
+      let last = 0;
+      const re = /\[\[(k|t|c):(.+?)\]\]/g;
+      let m;
+      const src = String(text || "");
+      while ((m = re.exec(src)) !== null) {
+        parts.push(listenEsc(src.slice(last, m.index)));
+        const on = flags && flags[flagName[m[1]]];
+        parts.push(on ? `<span class="${cls[m[1]]}">${listenEsc(m[2])}</span>` : listenEsc(m[2]));
+        last = m.index + m[0].length;
+      }
+      parts.push(listenEsc(src.slice(last)));
+      return parts.join("");
+    }
+
+    function getListeningClip(q) {
+      if (!q) return null;
+      if (q.talkId && typeof LISTENING_TALKS_DB !== "undefined" && LISTENING_TALKS_DB[q.talkId]) {
+        const t = LISTENING_TALKS_DB[q.talkId];
+        return {
+          key: q.audioKey || q.talkId,
+          title: q.talkTitle || t.title,
+          lines: t.lines || [],
+          audioSrc: t.audioSrc || null
+        };
+      }
+      return {
+        key: q.audioKey || q.id,
+        title: q.partLabel || "Part A • Short Dialogues",
+        lines: q.script || [],
+        audioSrc: q.audioSrc || null
+      };
+    }
+
+    // ----------------------------------------------------------------------------
+    // Listening audio engine: reads scripts aloud with different voices per speaker.
+    // ----------------------------------------------------------------------------
+    const ListeningAudio = (function () {
+      const synth = (typeof window !== "undefined" && "speechSynthesis" in window) ? window.speechSynthesis : null;
+      const ttsSupported = !!synth && typeof window.SpeechSynthesisUtterance === "function";
+      const FEMALE_HINTS = /(female|woman|samantha|victoria|karen|moira|tessa|fiona|zira|aria|jenny|susan|hazel|libby|sonia|natasha|serena|allison|ava|joanna|salli|kendra|kimberly|ivy|emma|amy|michelle|google us english|google uk english female)/i;
+      const MALE_HINTS = /(male|\bman\b|daniel|alex|fred|david|mark|guy|ryan|george|james|tom|aaron|arthur|oliver|rishi|matthew|justin|joey|brian|eric|christopher|roger|steffan|google uk english male)/i;
+      let voices = [];
+      let token = 0;
+      let currentKey = null;
+      let audioEl = null;
+      const keepAlive = [];
+
+      function refreshVoices() {
+        if (!ttsSupported) return;
+        try {
+          voices = synth.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang || ""));
+        } catch (e) {
+          voices = [];
+        }
+      }
+      if (ttsSupported) {
+        refreshVoices();
+        try {
+          if (typeof synth.addEventListener === "function") {
+            synth.addEventListener("voiceschanged", refreshVoices);
+          } else {
+            synth.onvoiceschanged = refreshVoices;
+          }
+        } catch (e) {
+          // Ignore
+        }
+      }
+
+      function voiceScore(v) {
+        let s = 0;
+        if (/^en[-_]US/i.test(v.lang)) s += 3;
+        else if (/^en[-_]GB/i.test(v.lang)) s += 2;
+        // Local voices work offline and reliably; online/cloud voices can fail silently.
+        if (v.localService) s += 4;
+        if (/premium|enhanced/i.test(v.name)) s += 1;
+        return s;
+      }
+
+      function pickVoices() {
+        if (!voices.length) refreshVoices();
+        const sorted = voices.slice().sort((a, b) => voiceScore(b) - voiceScore(a));
+        const female = sorted.find(v => FEMALE_HINTS.test(v.name)) || null;
+        const male = sorted.find(v => !FEMALE_HINTS.test(v.name) && MALE_HINTS.test(v.name)) || null;
+        const fallback = sorted[0] || null;
+        const W = female || fallback;
+        const M = male || (sorted.find(v => v !== W) || fallback);
+        const N = sorted.find(v => v !== W && v !== M) || M || fallback;
+        return { W, M, N };
+      }
+
+      function splitSentences(text) {
+        const parts = String(text).match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g);
+        return (parts || [String(text)]).map(s => s.trim()).filter(Boolean);
+      }
+
+      function finish(myToken, opts) {
+        if (myToken !== token) return;
+        currentKey = null;
+        if (opts && typeof opts.onEnd === "function") opts.onEnd();
+      }
+
+      function stop() {
+        token++;
+        currentKey = null;
+        keepAlive.length = 0;
+        if (ttsSupported) {
+          try {
+            if (synth.speaking || synth.pending) synth.cancel();
+          } catch (e) {}
+        }
+        if (audioEl) {
+          try { audioEl.pause(); } catch (e) {}
+          audioEl = null;
+        }
+      }
+
+      function play(key, lines, opts) {
+        opts = opts || {};
+        let wasBusy = false;
+        try {
+          wasBusy = ttsSupported && (synth.speaking || synth.pending);
+        } catch (e) {}
+        stop();
+        const myToken = token;
+        currentKey = key;
+        const rate = Math.max(0.6, Math.min(1.4, opts.rate || 1));
+
+        if (opts.audioSrc) {
+          try {
+            audioEl = new Audio(opts.audioSrc);
+            audioEl.playbackRate = rate;
+            audioEl.addEventListener("ended", () => finish(myToken, opts));
+            audioEl.addEventListener("error", () => finish(myToken, opts));
+            const p = audioEl.play();
+            if (p && typeof p.catch === "function") p.catch(() => finish(myToken, opts));
+            return true;
+          } catch (e) {
+            finish(myToken, opts);
+            return false;
+          }
+        }
+
+        if (!ttsSupported) {
+          finish(myToken, opts);
+          return false;
+        }
+
+        const vs = pickVoices();
+        // If the browser offers only one voice (or none yet), separate speakers by pitch.
+        const sameVoice = !vs.M || !vs.W || vs.M === vs.W;
+        const queue = [];
+        (lines || []).forEach((ln, lineIdx) => {
+          const sentences = splitSentences(stripListeningMarkers(ln.t));
+          sentences.forEach((sentence, sIdx) => {
+            const lastOfLine = sIdx === sentences.length - 1;
+            queue.push({
+              text: sentence,
+              role: ln.s || "N",
+              lineIdx,
+              pauseAfter: lastOfLine ? 600 : 140
+            });
+          });
+        });
+
+        let i = 0;
+        let started = false; // becomes true once the browser actually begins speaking
+        let useDefaultVoice = false;
+        let attempt = 0;
+
+        const fail = () => {
+          if (myToken !== token) return;
+          currentKey = null;
+          try {
+            if (synth.speaking || synth.pending) synth.cancel();
+          } catch (e) {}
+          if (typeof opts.onFail === "function") opts.onFail();
+          else if (typeof opts.onEnd === "function") opts.onEnd();
+        };
+
+        const retryOrFail = (item) => {
+          if (myToken !== token || started) return;
+          if (useDefaultVoice) {
+            fail();
+            return;
+          }
+          useDefaultVoice = true;
+          try {
+            if (synth.speaking || synth.pending) synth.cancel();
+          } catch (e) {}
+          setTimeout(() => {
+            if (myToken !== token) return;
+            try { synth.resume(); } catch (e) {}
+            speakItem(item);
+          }, 150);
+        };
+
+        const speakItem = (item) => {
+          const myAttempt = ++attempt;
+          const u = new SpeechSynthesisUtterance(item.text);
+          const voice = useDefaultVoice ? null : (vs[item.role] || vs.N);
+          if (voice) {
+            u.voice = voice;
+            u.lang = voice.lang;
+          } else {
+            u.lang = "en-US";
+          }
+          u.rate = rate * 0.95;
+          u.pitch = (sameVoice || useDefaultVoice) ? (item.role === "M" ? 0.75 : item.role === "W" ? 1.3 : 1) : 1;
+          u.onstart = () => {
+            if (myToken !== token) return;
+            started = true;
+            if (typeof opts.onLine === "function") opts.onLine(item.lineIdx);
+          };
+          u.onend = () => {
+            if (myToken !== token) return;
+            started = true;
+            setTimeout(next, item.pauseAfter);
+          };
+          u.onerror = (e) => {
+            if (myToken !== token || myAttempt !== attempt) return;
+            if (e && (e.error === "interrupted" || e.error === "canceled")) return;
+            if (!started) {
+              retryOrFail(item);
+              return;
+            }
+            setTimeout(next, 60);
+          };
+          keepAlive.push(u);
+          synth.speak(u);
+          if (!started) {
+            setTimeout(() => {
+              if (myToken === token && myAttempt === attempt && !started) retryOrFail(item);
+            }, 3000);
+          }
+        };
+
+        const next = () => {
+          if (myToken !== token) return;
+          if (i >= queue.length) {
+            finish(myToken, opts);
+            return;
+          }
+          speakItem(queue[i++]);
+        };
+        try {
+          if (synth.paused) synth.resume();
+        } catch (e) {}
+        // Start inside the click handler (required by iOS Safari). If something was still
+        // speaking, wait briefly after cancel() to avoid a Chrome bug that drops the first utterance.
+        if (wasBusy) setTimeout(next, 120);
+        else next();
+        return true;
+      }
+
+      return {
+        get supported() {
+          return ttsSupported;
+        },
+        canPlay(clip) {
+          return !!(clip && (clip.audioSrc || ttsSupported));
+        },
+        isPlaying(key) {
+          return currentKey !== null && (key === undefined || currentKey === key);
+        },
+        get currentKey() {
+          return currentKey;
+        },
+        play,
+        stop
+      };
+    })();
+
+    function highlightListeningLine(clipKey, lineIdx) {
+      document.querySelectorAll(`[data-lclip="${clipKey}"] [data-lline]`).forEach(el => {
+        const active = parseInt(el.getAttribute("data-lline"), 10) === lineIdx;
+        el.classList.toggle("bg-purple-50", active);
+        el.classList.toggle("ring-2", active);
+        el.classList.toggle("ring-purple-300", active);
+      });
+    }
+
+    function renderListeningTranscriptHtml(clipKey, lines, flags) {
+      return `
+        <div data-lclip="${listenEsc(clipKey)}" class="space-y-2">
+          ${lines.map((ln, idx) => `
+            <div data-lline="${idx}" class="flex items-start gap-2.5 p-2 rounded-lg transition">
+              <span class="shrink-0 mt-0.5 px-2 py-0.5 rounded text-[11px] font-extrabold ${
+                ln.s === "M" ? "bg-indigo-100 text-indigo-800" : ln.s === "W" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"
+              }">${LISTENING_SPEAKER_LABELS[ln.s] || "Narator"}</span>
+              <span class="${ln.s === "N" ? "italic text-slate-600" : "text-slate-800"} leading-relaxed">${
+                flags ? renderListeningMarkedText(ln.t, flags) : listenEsc(stripListeningMarkers(ln.t))
+              }</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    // ----------------------------------------------------------------------------
+    // RENDER: Listening study page (theory panel + Interactive Listening Lab)
+    // ----------------------------------------------------------------------------
+    function renderListeningSection() {
+      const tabsContainer = document.getElementById("listening-group-tabs");
+      const theoryPanel = document.getElementById("listening-theory-panel");
+      const labPanel = document.getElementById("listening-interactive-panel");
+      if (!tabsContainer || !theoryPanel || !labPanel) return;
+
+      const activeGroup = LISTENING_GROUPS[state.activeListeningGroupIndex] || LISTENING_GROUPS[0];
+      const labKey = `lab-${activeGroup.id}`;
+
+      tabsContainer.innerHTML = LISTENING_GROUPS.map((grp, idx) => {
+        const active = idx === state.activeListeningGroupIndex;
+        const lockedInDemo = isDemoMode() && idx > 0;
+        const st = getModuleMasteryStatus(`listen-${idx}`);
+        return `
+          <button data-lgrp="${idx}" class="listening-grp-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+            active
+              ? "bg-purple-600 text-white border-purple-600 shadow-sm"
+              : lockedInDemo
+              ? "bg-slate-100 text-slate-500 border-slate-200 hover:bg-amber-50 hover:border-amber-300"
+              : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-white"
+          }">
+            ${lockedInDemo ? "🔒 " : st === "weak" ? "🔴 " : st === "review" ? "🟡 " : st === "mastered" ? "🟢 " : ""}${grp.badge}: ${grp.title.split("—")[0].trim()}
+          </button>
+        `;
+      }).join("");
+
+      tabsContainer.querySelectorAll(".listening-grp-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetIdx = parseInt(btn.getAttribute("data-lgrp"), 10);
+          if (isDemoMode() && targetIdx > 0) {
+            const targetGrp = LISTENING_GROUPS[targetIdx];
+            openCloudLoginModal(`Grup Listening "${targetGrp.badge}: ${targetGrp.title}" memerlukan Login untuk diakses (tanpa login hanya membuka Grup 1: Skills 1–3).`);
+            return;
+          }
+          ListeningAudio.stop();
+          state.activeListeningGroupIndex = targetIdx;
+          renderListeningSection();
+        });
+      });
+
+      theoryPanel.innerHTML = `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="p-3.5 rounded-xl bg-purple-50 border border-slate-200 text-xs text-slate-700 space-y-1.5">
+            <p class="font-extrabold text-purple-900">🎧 Format Section 1 (TOEFL ITP)</p>
+            <ul class="list-disc pl-4 space-y-0.5">
+              <li><strong>Part A</strong>: 30 dialog pendek, satu soal per dialog.</li>
+              <li><strong>Part B</strong>: 2 percakapan panjang, total 8 soal.</li>
+              <li><strong>Part C</strong>: 3 talk atau kuliah singkat, total 12 soal.</li>
+              <li>Total 50 soal, sekitar 35 menit. Audio hanya diputar satu kali.</li>
+            </ul>
+            <p class="text-slate-500">Audio di aplikasi ini dibacakan oleh suara bawaan browser, jadi tidak perlu mengunduh file.</p>
+          </div>
+          <div class="border-b border-slate-100 pb-3">
+            <span class="px-2.5 py-1 rounded text-xs font-bold bg-purple-100 text-purple-900">${activeGroup.badge}</span>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-1.5">${activeGroup.title}</h3>
+          </div>
+          <div class="space-y-4">
+            ${activeGroup.skills.map(sk => `
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-purple-600 text-white text-xs font-bold">SKILL ${sk.num}</span>
+                  <h4 class="font-bold text-slate-900 text-sm">${sk.name}</h4>
+                </div>
+                <div class="text-xs space-y-1">
+                  <p class="font-bold text-slate-700">📌 Contoh Pertanyaan:</p>
+                  <ul class="list-disc pl-4 text-slate-600 italic space-y-0.5">
+                    ${sk.questionTypes.map(qt => `<li>"${qt}"</li>`).join("")}
+                  </ul>
+                </div>
+                <div class="text-xs bg-amber-50 border border-amber-200 p-2.5 rounded-lg text-amber-950">
+                  <strong>🎯 Fokus Mendengar:</strong> ${sk.focus}
+                </div>
+                <div class="text-xs space-y-1">
+                  <p class="font-bold text-slate-700">✅ Langkah Strategis Menjawab Soal:</p>
+                  <ol class="list-decimal pl-4 text-slate-600 space-y-0.5">
+                    ${sk.steps.map(st => `<li>${st}</li>`).join("")}
+                  </ol>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      const flags = state.listeningXrayFlags;
+      const playing = ListeningAudio.isPlaying(labKey);
+      const canPlay = ListeningAudio.canPlay({ audioSrc: null });
+      const showTranscript = flags.transcript || !canPlay || state.listeningAudioFailed;
+      const userChoice = state.listeningMiniQuizAnswered[activeGroup.id];
+      const hasAnswered = userChoice !== undefined;
+      const isCorrect = userChoice === activeGroup.interactiveQuiz.correctIndex;
+      const noteMeta = {
+        key: { label: "Kata Kunci", color: "bg-indigo-600" },
+        clue: { label: "Petunjuk Jawaban", color: "bg-amber-600" },
+        trap: { label: "Jebakan", color: "bg-rose-600" }
+      };
+      const activeNotes = showTranscript ? activeGroup.labNotes.filter(n => flags[n.kind]) : [];
+
+      labPanel.innerHTML = `
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-purple-900">🎧 Interactive Listening Lab</span>
+              <h3 class="text-lg font-extrabold text-slate-900">${activeGroup.labTitle}</h3>
+              <p class="text-xs text-slate-500">${activeGroup.partLabel}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btn-lab-listen-play" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold shadow-sm transition ${
+                playing ? "bg-rose-600 hover:bg-rose-700 text-white" : "bg-purple-600 hover:bg-purple-700 text-white"
+              } ${canPlay ? "" : "opacity-50 cursor-not-allowed"}" ${canPlay ? "" : "disabled"}>
+                ${playing ? "■ Hentikan" : "▶ Putar Audio"}
+              </button>
+              ${[0.85, 1, 1.15].map(r => `
+                <button data-lab-rate="${r}" type="button" class="lab-rate-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${
+                  state.listeningRate === r ? "bg-purple-100 border-purple-300 text-purple-900" : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                }">${r === 1 ? "1x" : r + "x"}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          ${
+            state.listeningAudioFailed
+              ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs leading-relaxed">${LISTENING_AUDIO_FAIL_HTML}</div>`
+              : ""
+          }
+          ${
+            canPlay
+              ? `<p class="text-xs text-slate-500">Dengarkan dulu tanpa transkrip, jawab soal di bawah, lalu buka transkrip untuk membedah kata kunci, petunjuk, dan jebakannya.</p>`
+              : `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs">⚠️ Browser ini tidak mendukung suara otomatis (text-to-speech). Transkrip ditampilkan sebagai gantinya. Coba Chrome, Edge, atau Safari versi terbaru untuk mendengar audionya.</div>`
+          }
+
+          <div class="flex flex-wrap gap-1.5">
+            <button data-lxray="transcript" type="button" class="lxray-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${
+              showTranscript ? "bg-purple-100 border-purple-300 text-purple-900" : "bg-white border-slate-200 text-slate-600"
+            }">${showTranscript ? "👁️ Sembunyikan Transkrip" : "👁️ Tampilkan Transkrip"}</button>
+            <button data-lxray="key" type="button" class="lxray-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${
+              flags.key ? "bg-indigo-100 border-indigo-400 text-indigo-900" : "bg-white border-slate-200 text-slate-400"
+            }">${flags.key ? "✓" : "+"} Sorot Kata Kunci</button>
+            <button data-lxray="clue" type="button" class="lxray-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${
+              flags.clue ? "bg-amber-100 border-amber-400 text-amber-900" : "bg-white border-slate-200 text-slate-400"
+            }">${flags.clue ? "✓" : "+"} Sorot Petunjuk Jawaban</button>
+            <button data-lxray="trap" type="button" class="lxray-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${
+              flags.trap ? "bg-rose-100 border-rose-400 text-rose-900" : "bg-white border-slate-200 text-slate-400"
+            }">${flags.trap ? "✓" : "+"} Sorot Jebakan</button>
+          </div>
+
+          ${
+            showTranscript
+              ? `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm sm:text-base">
+                  ${renderListeningTranscriptHtml(labKey, activeGroup.labLines, flags)}
+                </div>
+                <div class="space-y-2">
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Analisis X-Ray pada Transkrip:</p>
+                  ${
+                    activeNotes.length > 0
+                      ? activeNotes.map(n => `
+                          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs flex items-start gap-2.5">
+                            <span class="px-2 py-0.5 rounded text-white font-bold shrink-0 ${noteMeta[n.kind].color}">${noteMeta[n.kind].label}</span>
+                            <span class="text-slate-700 leading-relaxed">${n.text}</span>
+                          </div>
+                        `).join("")
+                      : `<p class="text-xs text-slate-400 italic">Aktifkan minimal satu tombol sorotan untuk melihat bedah strategi pada transkrip.</p>`
+                  }
+                </div>`
+              : `<div data-lclip="${labKey}" class="p-5 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-1">
+                  <p class="text-3xl">🎧</p>
+                  <p class="text-sm font-bold text-slate-700">Transkrip disembunyikan, seperti saat tes.</p>
+                  <p class="text-xs text-slate-500">Tekan ▶ Putar Audio, lalu jawab soal di bawah.</p>
+                </div>`
+          }
+
+          <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-3">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">🎯 Uji Pemahaman Cepat (${activeGroup.badge})</p>
+            <p class="text-sm font-bold text-slate-900">${activeGroup.interactiveQuiz.question}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${activeGroup.interactiveQuiz.options.map((opt, oIdx) => {
+                const selected = userChoice === oIdx;
+                let btnCls = "bg-white hover:bg-indigo-50 border-slate-300 text-slate-800";
+                if (hasAnswered) {
+                  if (oIdx === activeGroup.interactiveQuiz.correctIndex) {
+                    btnCls = "bg-emerald-600 text-white border-emerald-600";
+                  } else if (selected) {
+                    btnCls = "bg-rose-600 text-white border-rose-600";
+                  }
+                }
+                return `
+                  <button data-lmini-opt="${oIdx}" type="button" class="lmini-opt-btn text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition ${btnCls}">
+                    (${String.fromCharCode(65 + oIdx)}) ${opt}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+            ${
+              hasAnswered
+                ? `<div class="p-3 rounded-lg text-xs leading-relaxed ${isCorrect ? "bg-emerald-100 text-emerald-950" : "bg-rose-100 text-rose-950"}">
+                    <strong>${isCorrect ? "✅ Benar!" : "❌ Belum Tepat."}</strong> ${activeGroup.interactiveQuiz.explanation}
+                    ${showTranscript ? "" : `<span class="block mt-1 font-semibold">Buka transkrip di atas untuk melihat bedah X-Ray-nya.</span>`}
+                  </div>`
+                : ""
+            }
+          </div>
+        </div>
+      `;
+
+      const playBtn = document.getElementById("btn-lab-listen-play");
+      if (playBtn) {
+        playBtn.addEventListener("click", () => {
+          if (ListeningAudio.isPlaying(labKey)) {
+            ListeningAudio.stop();
+            renderListeningSection();
+            return;
+          }
+          state.listeningAudioFailed = false;
+          ListeningAudio.play(labKey, activeGroup.labLines, {
+            rate: state.listeningRate,
+            onFail: () => {
+              state.listeningAudioFailed = true;
+              state.listeningXrayFlags.transcript = true;
+              if (state.currentView === "listening") renderListeningSection();
+            },
+            onLine: idx => highlightListeningLine(labKey, idx),
+            onEnd: () => {
+              highlightListeningLine(labKey, -1);
+              if (state.currentView === "listening") renderListeningSection();
+            }
+          });
+          renderListeningSection();
+        });
+      }
+
+      labPanel.querySelectorAll(".lab-rate-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.listeningRate = parseFloat(btn.getAttribute("data-lab-rate"));
+          renderListeningSection();
+        });
+      });
+
+      labPanel.querySelectorAll(".lxray-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const flag = btn.getAttribute("data-lxray");
+          if (flag === "transcript") {
+            state.listeningXrayFlags.transcript = !showTranscript;
+          } else {
+            state.listeningXrayFlags[flag] = !state.listeningXrayFlags[flag];
+            if (state.listeningXrayFlags[flag]) state.listeningXrayFlags.transcript = true;
+          }
+          renderListeningSection();
+        });
+      });
+
+      labPanel.querySelectorAll(".lmini-opt-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.listeningMiniQuizAnswered[activeGroup.id] = parseInt(btn.getAttribute("data-lmini-opt"), 10);
+          renderListeningSection();
+        });
+      });
+    }
+
+    // ----------------------------------------------------------------------------
+    // RENDER: audio player block inside the Exercise runner for listening questions
+    // ----------------------------------------------------------------------------
+    function renderListeningRunnerBlock(q) {
+      const clip = getListeningClip(q);
+      if (!clip) return "";
+      const isExam = state.selectedMode === "exam";
+      const plays = state.listeningPlays[clip.key] || 0;
+      const playing = ListeningAudio.isPlaying(clip.key);
+      const canPlay = ListeningAudio.canPlay(clip);
+      const examUsedUp = isExam && plays >= 1 && !playing;
+      const showTranscript = !canPlay || state.listeningAudioFailed || (!isExam && !!state.listeningTranscriptOpen[clip.key]);
+
+      let statusText = "";
+      if (state.listeningAudioFailed && !playing) {
+        statusText = LISTENING_AUDIO_FAIL_HTML;
+      } else if (!canPlay) {
+        statusText = "⚠️ Browser ini tidak mendukung suara otomatis (text-to-speech). Transkrip ditampilkan sebagai gantinya. Coba Chrome, Edge, atau Safari versi terbaru.";
+      } else if (isExam) {
+        statusText = playing
+          ? "🔊 Audio sedang diputar. Dengarkan baik-baik."
+          : plays === 0
+          ? "🎧 Mode Ujian: audio hanya bisa diputar 1 kali, seperti tes sesungguhnya."
+          : "✓ Audio sudah diputar. Pilih jawabanmu.";
+      } else {
+        statusText = plays === 0 ? "🌱 Mode Latihan: audio bisa diulang dan kecepatannya bisa diatur." : `🌱 Sudah diputar ${plays}x. Kamu boleh mengulang sesukamu.`;
+      }
+
+      return `
+        <div class="p-4 sm:p-5 rounded-xl bg-purple-50 border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-purple-900">🎧 ${listenEsc(clip.title)}</p>
+            <span class="text-[11px] font-semibold text-slate-500">${q.talkId ? "Satu audio untuk beberapa soal" : "Dialog + pertanyaan"}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-listen-play" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold shadow-sm transition ${
+              playing ? "bg-rose-600 hover:bg-rose-700 text-white" : examUsedUp || !canPlay ? "bg-slate-200 text-slate-500 cursor-not-allowed" : "bg-purple-600 hover:bg-purple-700 text-white"
+            }" ${examUsedUp || !canPlay ? "disabled" : ""}>
+              ${playing ? "■ Hentikan" : examUsedUp ? "✓ Sudah Diputar" : plays > 0 ? "↻ Putar Ulang" : "▶ Putar Audio"}
+            </button>
+            ${
+              !isExam && canPlay
+                ? [0.85, 1, 1.15].map(r => `
+                    <button data-listen-rate="${r}" type="button" class="listen-rate-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${
+                      state.listeningRate === r ? "bg-purple-100 border-purple-300 text-purple-900" : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                    }">${r === 1 ? "1x" : r + "x"}</button>
+                  `).join("")
+                : ""
+            }
+            ${
+              !isExam && canPlay
+                ? `<button id="btn-listen-transcript" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${
+                    showTranscript ? "bg-purple-100 border-purple-300 text-purple-900" : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                  }">${showTranscript ? "📝 Sembunyikan Transkrip" : "📝 Tampilkan Transkrip"}</button>`
+                : ""
+            }
+          </div>
+          <p class="text-xs leading-relaxed ${!canPlay || state.listeningAudioFailed ? "text-amber-950" : "text-slate-600"}">${statusText}</p>
+          ${
+            showTranscript
+              ? `<div class="p-3 rounded-lg bg-white border border-slate-200 text-sm max-h-72 overflow-y-auto">${renderListeningTranscriptHtml(clip.key, clip.lines, null)}</div>`
+              : `<div data-lclip="${listenEsc(clip.key)}"></div>`
+          }
+        </div>
+      `;
+    }
+
+    function wireListeningRunnerBlock(q) {
+      const clip = getListeningClip(q);
+      if (!clip) return;
+      const playBtn = document.getElementById("btn-listen-play");
+      if (playBtn) {
+        playBtn.addEventListener("click", () => {
+          if (ListeningAudio.isPlaying(clip.key)) {
+            ListeningAudio.stop();
+            renderRunnerQuestion();
+            return;
+          }
+          const plays = state.listeningPlays[clip.key] || 0;
+          if (state.selectedMode === "exam" && plays >= 1) return;
+          state.listeningPlays[clip.key] = plays + 1;
+          state.listeningAudioFailed = false;
+          ListeningAudio.play(clip.key, clip.lines, {
+            rate: state.selectedMode === "exam" ? 1 : state.listeningRate,
+            audioSrc: clip.audioSrc,
+            onFail: () => {
+              // A silent failure must not use up the single play allowed in exam mode.
+              state.listeningPlays[clip.key] = Math.max(0, (state.listeningPlays[clip.key] || 1) - 1);
+              state.listeningAudioFailed = true;
+              const runner = document.getElementById("exercise-runner");
+              if (runner && !runner.classList.contains("hidden")) renderRunnerQuestion();
+            },
+            onLine: idx => highlightListeningLine(clip.key, idx),
+            onEnd: () => {
+              const runner = document.getElementById("exercise-runner");
+              const set = findQuizSetById(state.activeSetId);
+              const cur = set && set.questions[state.currentQuestionIndex];
+              const curClip = cur && cur.type === "listening" ? getListeningClip(cur) : null;
+              if (runner && !runner.classList.contains("hidden") && curClip && curClip.key === clip.key) {
+                renderRunnerQuestion();
+              }
+            }
+          });
+          renderRunnerQuestion();
+        });
+      }
+
+      document.querySelectorAll(".listen-rate-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.listeningRate = parseFloat(btn.getAttribute("data-listen-rate"));
+          renderRunnerQuestion();
+        });
+      });
+
+      const trBtn = document.getElementById("btn-listen-transcript");
+      if (trBtn) {
+        trBtn.addEventListener("click", () => {
+          state.listeningTranscriptOpen[clip.key] = !state.listeningTranscriptOpen[clip.key];
+          renderRunnerQuestion();
+        });
+      }
+    }
+
+    function renderListeningResultTranscript(q) {
+      const clip = getListeningClip(q);
+      if (!clip || !clip.lines.length) return "";
+      return `
+        <details class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs sm:text-sm">
+          <summary class="cursor-pointer font-bold text-purple-900">📝 Lihat Transkrip Audio (${listenEsc(clip.title)})</summary>
+          <div class="pt-3">${renderListeningTranscriptHtml(`result-${q.id}`, clip.lines, null)}</div>
+        </details>
+      `;
+    }
+
+    const EXTRA_LISTENING_SETS = (() => {
       const bank = (window.TOEFLListeningData && Array.isArray(window.TOEFLListeningData.BANK)) ? window.TOEFLListeningData.BANK : [];
-      const mapLis = (arr) => arr.map((item) => ({
-        ...item,
-        type: "listening"
+      if (!bank.length) return [];
+      const speakerCode = (sp, voice) => {
+        const v = String(voice || "").toLowerCase();
+        const s = String(sp || "").toLowerCase();
+        if (v === "female" || s.includes("woman")) return "W";
+        if (v === "male" || s.includes("man")) return "M";
+        return "N";
+      };
+      const mapped = bank.map((item, idx) => ({
+        id: "lis-extra-" + (item.id || (idx + 1)),
+        type: "listening",
+        part: item.part || "Part A",
+        skillTag: item.skillTag || "Listening Skill",
+        audioKey: "lis-extra-" + (item.id || (idx + 1)),
+        audioSrc: item.audioUrl || null,
+        talkTitle: item.groupTitle || (item.part ? ("Listening " + item.part) : ""),
+        audioLines: (item.script || []).map(line => ({
+          s: speakerCode(line.speaker, line.voice),
+          t: line.text
+        })),
+        prompt: `${idx + 1}. ${item.prompt}`,
+        options: item.options || [],
+        correct: item.correct,
+        explanation: item.explanation || ""
       }));
       return [
         {
-          id: "listening-full-30",
-          category: "All-Part Audio (ITP)",
+          id: "listening-set-2-extra",
+          category: "Listening Skill Practice",
           filterGroup: "listening-all",
           section: "Listening",
-          title: "Listening Comprehension Complete Practice — 30 Soal",
-          subtitle: "Latihan audio menyeluruh mencakup Part A (Short Dialogues), Part B (Longer Conversations), dan Part C (Academic Talks).",
+          title: "Paket Listening 2: Bank Latihan Tambahan (Part A, B, C) — 30 Soal",
+          subtitle: "30 soal Listening tambahan mencakup 18 Short Dialogues (Part A), 6 Longer Conversations (Part B), dan 6 Academic Talks (Part C).",
           recommendedMinutes: 25,
-          skillRange: "Listening Part A, B & C",
-          questions: mapLis(bank)
-        },
-        {
-          id: "listening-part-a",
-          category: "Focused Audio Drill",
-          filterGroup: "listening-all",
-          section: "Listening",
-          title: "Listening Part A: Short Dialogues Drill (18 Soal)",
-          subtitle: "Fokus pembicara kedua, sinonim, kalimat negatif, double negative, saran, dan idiom kampus.",
-          recommendedMinutes: 12,
-          skillRange: "Listening Skills 1–17 (Part A)",
-          questions: mapLis(bank.filter(q => q.part === "Part A"))
-        },
-        {
-          id: "listening-part-b",
-          category: "Focused Audio Drill",
-          filterGroup: "listening-all",
-          section: "Listening",
-          title: "Listening Part B: Longer Conversations (6 Soal)",
-          subtitle: "Latihan menangkap topik utama, detail berurutan, dan rencana tindakan pada percakapan panjang.",
-          recommendedMinutes: 6,
-          skillRange: "Listening Skills 18–22 (Part B)",
-          questions: mapLis(bank.filter(q => q.part === "Part B"))
-        },
-        {
-          id: "listening-part-c",
-          category: "Focused Audio Drill",
-          filterGroup: "listening-all",
-          section: "Listening",
-          title: "Listening Part C: Academic Talks & Lectures (6 Soal)",
-          subtitle: "Latihan kuliah akademik singkat untuk menguasai Main Idea, sebab-akibat, dan prediksi lanjutan.",
-          recommendedMinutes: 7,
-          skillRange: "Listening Skills 23–27 (Part C)",
-          questions: mapLis(bank.filter(q => q.part === "Part C"))
+          skillRange: "Listening Part A, B & C (30 Soal Ekstra)",
+          questions: mapped
         }
       ];
     })();
 
     const QUIZ_SETS = [
-      ...LISTENING_QUIZ_SETS,
       ...ALL_SKILL_STRUCTURE_SETS,
       ...ALL_SKILL_READING_SETS,
-      ...FOCUSED_QUIZ_SETS
+      ...FOCUSED_QUIZ_SETS,
+      ...LISTENING_SETS,
+      ...EXTRA_LISTENING_SETS
     ];
 
     // ============================================================================
@@ -10698,6 +13474,14 @@
       activeReadingGroupIndex: 0,
       readingXrayFlags: { topic: true, clue: true, referent: true },
       readingMiniQuizAnswered: {},
+      // Listening Interactive View State
+      activeListeningGroupIndex: 0,
+      listeningXrayFlags: { transcript: false, key: true, clue: true, trap: true },
+      listeningMiniQuizAnswered: {},
+      listeningRate: 1,
+      listeningPlays: {}, // { audioKey: count } per quiz session
+      listeningTranscriptOpen: {}, // { audioKey: true } in practice mode
+      listeningAudioFailed: false, // true when the browser accepted speech but produced no sound
       // Exercise / Exam State
       selectedMode: "practice", // "practice" or "exam"
       activeSetId: null,
@@ -10730,37 +13514,41 @@
 
     // Paket latihan yang terbuka di Mode Demo Tanpa Login (bagian awal dari setiap kategori)
     const DEMO_UNLOCKED_QUIZ_IDS = new Set([
-      "listening-full-30",
-      "listening-part-a",
       "quick-diagnostic-12",
       "custom-weak-drill",
       "struct-pretest-paper",
       "reading-pretest-paper",
-      "struct-set-1"
+      "struct-set-1",
+      "listening-pretest-paper",
+      "listening-set-1",
+      "listening-set-2-extra"
     ]);
 
     // Distinct curriculum & target breakdown per Target Score tier (450 / 500 / 550)
     const TARGET_SCORE_PROFILES = {
       450: {
         label: "Target 450+ (Fondasi Wajib)",
-        targetRawText: "Target minimal: Benar 21/40 Structure & 26/50 Reading",
+        targetRawText: "Target minimal: Benar 26/50 Listening, 21/40 Structure & 26/50 Reading",
         desc: "Fokus mengamankan poin dari struktur kalimat dasar, kesesuaian Subject-Verb, dan ide pokok bacaan.",
         structIndices: [0, 1, 5, 8, 11], // Skills 1-5, 6-8, 20-23, 30-32, 39-42
-        readIndices: [0, 1] // Reading Skills 1-2, 3-5
+        readIndices: [0, 1], // Reading Skills 1-2, 3-5
+        listenIndices: [0] // Listening Skills 1-3
       },
       500: {
         label: "Target 500+ (Menengah Kompetitif)",
-        targetRawText: "Target minimal: Benar 28/40 Structure & 34/50 Reading",
+        targetRawText: "Target minimal: Benar 33/50 Listening, 28/40 Structure & 34/50 Reading",
         desc: "Fokus menguasai klausa majemuk (Noun/Adjective Clause), kesetaraan paralel, tenses/pasif, dan kosakata konteks.",
         structIndices: [2, 6, 7, 9, 10, 12, 13], // Skills 9-12, 24-26, 27-29, 33-36, 37-38, 43-45, 46-48
-        readIndices: [2, 3] // Reading Skills 6-7, 8-11
+        readIndices: [2, 3], // Reading Skills 6-7, 8-11
+        listenIndices: [1, 2] // Listening Skills 4-6, 7-8
       },
       550: {
         label: "Target 550+ (Skor Tinggi & Beasiswa)",
-        targetRawText: "Target minimal: Benar 35/40 Structure & 42/50 Reading",
+        targetRawText: "Target minimal: Benar 41/50 Listening, 35/40 Structure & 42/50 Reading",
         desc: "Fokus menaklukkan soal tersulit: klausa tereduksi, pembalikan posisi Verb (Inversion), kolokasi preposisi, & Usage.",
         structIndices: [3, 4, 14, 15, 16, 17], // Skills 13-14, 15-19, 49-51, 52-55, 56-57, 58-60
-        readIndices: [4] // Reading Skills 12-14
+        readIndices: [4], // Reading Skills 12-14
+        listenIndices: [3] // Listening Skills 9-10
       }
     };
 
@@ -10773,6 +13561,14 @@
     function mapSkillTagToModule(section, skillTag) {
       const m = String(skillTag || "").match(/Skill\s*(\d+)/i);
       const num = m ? parseInt(m[1], 10) : 1;
+      if (section === "Listening" || String(skillTag).toLowerCase().includes("listening")) {
+        let lIdx = 0;
+        if (num <= 3) lIdx = 0;
+        else if (num <= 6) lIdx = 1;
+        else if (num <= 8) lIdx = 2;
+        else lIdx = 3;
+        return { kind: "listening", index: lIdx, key: `listen-${lIdx}`, num };
+      }
       if (section === "Reading" || String(skillTag).toLowerCase().includes("reading")) {
         let gIdx = 0;
         if (num <= 2) gIdx = 0;
@@ -10840,23 +13636,25 @@
     }
 
     function buildQuickDiagnosticSet() {
+      const l1 = QUIZ_SETS.find(s => s.id === "listening-set-1")?.questions || [];
       const s1 = QUIZ_SETS.find(s => s.id === "struct-set-1")?.questions || [];
       const s2 = QUIZ_SETS.find(s => s.id === "struct-set-2")?.questions || [];
       const r1 = QUIZ_SETS.find(s => s.id === "reading-set-1")?.questions || [];
       const picked = [
-        ...s1.slice(0, 4),
-        ...s2.slice(0, 4),
+        ...l1.slice(0, 4),
+        ...s1.slice(0, 2),
+        ...s2.slice(0, 2),
         ...r1.slice(0, 4)
       ].map((q, i) => ({ ...q, id: `qdiag-${i + 1}` }));
       return {
         id: "quick-diagnostic-12",
-        section: "Structure",
+        section: "Listening",
         category: "⚡ Quick Diagnostic",
         filterGroup: "all",
-        title: "⚡ Quick Diagnostic Pre-Test (Pemetaan Cepat)",
-        subtitle: "12 soal pilihan mewakili Structure, Written Expression, & Reading untuk memetakan penguasaan modulmu secara instan.",
-        skillRange: "Skills 1–60 Structure & Skills 1–14 Reading",
-        recommendedMinutes: 10,
+        title: "⚡ Quick Diagnostic Pre-Test (3 Seksi TOEFL ITP)",
+        subtitle: "12 soal pilihan mewakili Listening (4), Structure & Written Expression (4), dan Reading (4) untuk memetakan penguasaan seluruh seksi secara instan.",
+        skillRange: "Listening Skills 1–10, Structure 1–60 & Reading 1–14",
+        recommendedMinutes: 12,
         questions: picked
       };
     }
@@ -10925,6 +13723,22 @@
         }
       }
 
+      for (let k = 0; k < LISTENING_GROUPS.length; k++) {
+        const key = `listen-${k}`;
+        if (getModuleMasteryStatus(key) === "weak") {
+          seenKeys.add(key);
+          items.push({
+            kind: "listening",
+            index: k,
+            key,
+            tag: "🔴 Prioritas Tes",
+            tagCls: "bg-rose-100 text-rose-800 border-rose-300",
+            badge: `Listening ${LISTENING_GROUPS[k].badge}`,
+            title: LISTENING_GROUPS[k].title
+          });
+        }
+      }
+
       // 2. Add all Review (🟡) Structure & Reading modules
       for (let i = 0; i < STRUCTURE_MODULES.length; i++) {
         const key = `struct-${i}`;
@@ -10953,6 +13767,22 @@
             tagCls: "bg-amber-100 text-amber-900 border-amber-300",
             badge: `Reading ${READING_GROUPS[j].badge}`,
             title: READING_GROUPS[j].title.split("(")[0].trim()
+          });
+        }
+      }
+
+      for (let k = 0; k < LISTENING_GROUPS.length; k++) {
+        const key = `listen-${k}`;
+        if (getModuleMasteryStatus(key) === "review" && !seenKeys.has(key)) {
+          seenKeys.add(key);
+          items.push({
+            kind: "listening",
+            index: k,
+            key,
+            tag: "🟡 Perlu Review",
+            tagCls: "bg-amber-100 text-amber-900 border-amber-300",
+            badge: `Listening ${LISTENING_GROUPS[k].badge}`,
+            title: LISTENING_GROUPS[k].title
           });
         }
       }
@@ -10989,6 +13819,21 @@
           });
         }
       });
+      (prof.listenIndices || []).forEach(k => {
+        const key = `listen-${k}`;
+        if (!seenKeys.has(key) && getModuleMasteryStatus(key) !== "mastered") {
+          seenKeys.add(key);
+          items.push({
+            kind: "listening",
+            index: k,
+            key,
+            tag: `⭐ Target ${state.targetScore}+`,
+            tagCls: "bg-purple-100 text-purple-900 border-purple-200",
+            badge: `Listening ${LISTENING_GROUPS[k].badge}`,
+            title: LISTENING_GROUPS[k].title
+          });
+        }
+      });
 
       return items;
     }
@@ -11008,6 +13853,16 @@
 
     function openRecommendedItem(item) {
       if (!item) return;
+      if (item.kind === "listening") {
+        if (isDemoMode() && item.index > 0) {
+          openCloudLoginModal(`Materi "${item.badge}: ${item.title}" memerlukan Login untuk diakses.`);
+          return;
+        }
+        state.activeListeningGroupIndex = item.index;
+        renderListeningSection();
+        switchView("listening");
+        return;
+      }
       if (item.kind === "reading") {
         if (isDemoMode() && item.index > 0) {
           openCloudLoginModal(`Materi "${item.badge}: ${item.title}" memerlukan Login untuk diakses.`);
@@ -11042,6 +13897,12 @@
       }
       for (let j = 0; j < READING_GROUPS.length; j++) {
         const st = getModuleMasteryStatus(`read-${j}`);
+        if (st === "weak") weakCount++;
+        else if (st === "review") reviewCount++;
+        else if (st === "mastered") masteredCount++;
+      }
+      for (let k = 0; k < LISTENING_GROUPS.length; k++) {
+        const st = getModuleMasteryStatus(`listen-${k}`);
         if (st === "weak") weakCount++;
         else if (st === "review") reviewCount++;
         else if (st === "mastered") masteredCount++;
@@ -11144,25 +14005,21 @@
     }
 
     async function syncProgressToCloud(silent) {
-      const nowIso = new Date().toISOString();
-      state.lastCloudSync = nowIso;
+      if (!state.cloudUser) return;
       const payload = {
         user: state.cloudUser,
-        syncedAt: nowIso,
         history: state.history,
         targetScore: state.targetScore,
         preferredLearnStyle: state.preferredLearnStyle,
         moduleMastery: state.moduleMastery,
         mistakeBank: state.mistakeBank,
         ciUserAnswers: state.ciUserAnswers,
-        simSelectedAnswers: state.simSelectedAnswers,
-        readingMiniQuizAnswered: state.readingMiniQuizAnswered
+        readingMiniQuizAnswered: state.readingMiniQuizAnswered,
+        listeningMiniQuizAnswered: state.listeningMiniQuizAnswered,
+        syncedAt: new Date().toISOString()
       };
       try {
-        localStorage.setItem("toefl_cloud_last_sync_v1", nowIso);
-        if (state.cloudUser && state.cloudUser.email) {
-          localStorage.setItem("toefl_cloud_backup_" + state.cloudUser.email, JSON.stringify(payload));
-        }
+        localStorage.setItem("toefl_cloud_progress_v1", JSON.stringify(payload));
       } catch (e) {
         // Ignore storage error
       }
@@ -11176,7 +14033,6 @@
       if (!silent) {
         showCloudModalToast("☁️ Progres belajar & riwayat skor berhasil disinkronkan!");
       }
-      renderCloudAuthUI();
     }
 
     async function hydrateUserDataFromSupabase(userId) {
@@ -11200,6 +14056,9 @@
           }
           if (cloudProg.readingMiniQuizAnswered) {
             state.readingMiniQuizAnswered = { ...cloudProg.readingMiniQuizAnswered, ...state.readingMiniQuizAnswered };
+          }
+          if (cloudProg.listeningMiniQuizAnswered) {
+            state.listeningMiniQuizAnswered = { ...cloudProg.listeningMiniQuizAnswered, ...state.listeningMiniQuizAnswered };
           }
           savePersonalizedState();
         }
@@ -11240,6 +14099,9 @@
           if (parsed.readingMiniQuizAnswered) {
             state.readingMiniQuizAnswered = { ...parsed.readingMiniQuizAnswered, ...state.readingMiniQuizAnswered };
           }
+          if (parsed.listeningMiniQuizAnswered) {
+            state.listeningMiniQuizAnswered = { ...parsed.listeningMiniQuizAnswered, ...state.listeningMiniQuizAnswered };
+          }
         }
       } catch (e) {
         // Ignore storage error
@@ -11251,6 +14113,7 @@
       renderActiveStructureModule();
       renderAll60SkillsDirectory();
       renderReadingSection();
+      renderListeningSection();
       renderQuizLauncher();
       if (lockMessageCleared) {
         const modal = document.getElementById("cloud-login-modal");
@@ -11275,11 +14138,16 @@
       if (state.activeReadingGroupIndex > 0) {
         state.activeReadingGroupIndex = 0;
       }
+      if (state.activeListeningGroupIndex > 0) {
+        state.activeListeningGroupIndex = 0;
+      }
+      ListeningAudio.stop();
       renderCloudAuthUI();
       renderStructureModuleList();
       renderActiveStructureModule();
       renderAll60SkillsDirectory();
       renderReadingSection();
+      renderListeningSection();
       renderQuizLauncher();
       const modal = document.getElementById("cloud-login-modal");
       if (modal) modal.classList.add("hidden");
@@ -11307,12 +14175,6 @@
       setTimeout(() => {
         toast.classList.add("hidden");
       }, 3500);
-    }
-
-    function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, (c) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
-      }[c]));
     }
 
     function renderCloudAuthUI() {
@@ -11374,10 +14236,11 @@
         } else {
           histList.innerHTML = state.history.slice(0, 10).map((h) => {
             const dt = h.date ? new Date(h.date).toLocaleDateString("id-ID", { day: "2-digit", month: "short" }) : "-";
+            const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
             return `<div class="py-1.5 flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <p class="font-bold text-slate-800 truncate">${escapeHtml(h.title || h.section)}</p>
-                <p class="text-[10px] text-slate-400">${dt} • ${escapeHtml(h.section)} • ${h.correct}/${h.total}</p>
+                <p class="font-bold text-slate-800 truncate">${esc(h.title || h.section)}</p>
+                <p class="text-[10px] text-slate-400">${dt} • ${esc(h.section)} • ${h.correct}/${h.total}</p>
               </div>
               <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-extrabold shrink-0">${h.convertedScore}</span>
             </div>`;
@@ -11405,15 +14268,13 @@
       state.history.unshift(record);
       try {
         localStorage.setItem("longman_toefl_history_v1", JSON.stringify(state.history.slice(0, 30)));
-      } catch (e) {
-        // Ignore storage error in sandboxed iframe
-      }
+      } catch (e) {}
       updateDashboardStats();
       renderCloudAuthUI();
       if (window.TOEFLCloud && window.TOEFLCloud.isConfigured() && state.cloudUser && state.cloudUser.id) {
         window.TOEFLCloud.saveExamAttempt(state.cloudUser.id, record).catch((e) => console.warn("Save attempt warning:", e));
-        syncProgressToCloud(true);
       }
+      syncProgressToCloud(true);
     }
 
     function updateDashboardStats() {
@@ -11429,25 +14290,54 @@
       }
     }
 
-    // Tabel Konversi Resmi TOEFL ITP (Section 1 Listening, Section 2 Structure, Section 3 Reading)
+    // Longman Official Conversion Table Approximation (Pages 601-602)
     function convertLongmanScore(section, correctRatio) {
-      if (window.TOEFLScoring && typeof window.TOEFLScoring.convertByRatio === "function") {
-        return window.TOEFLScoring.convertByRatio(section, correctRatio);
+      if (section === "Listening") {
+        const raw50 = Math.round(correctRatio * 50);
+        const table1 = {
+          50:68, 49:67, 48:66, 47:65, 46:63, 45:62, 44:61, 43:60, 42:59, 41:58,
+          40:57, 39:57, 38:56, 37:55, 36:54, 35:54, 34:53, 33:52, 32:52, 31:51,
+          30:51, 29:50, 28:49, 27:49, 26:48, 25:48, 24:47, 23:47, 22:46, 21:45,
+          20:45, 19:44, 18:43, 17:42, 16:41, 15:41, 14:39, 13:38, 12:37, 11:35,
+          10:33, 9:32, 8:32, 7:31, 6:30, 5:29, 4:28, 3:27, 2:26, 1:25, 0:24
+        };
+        return table1[raw50] || 24;
       }
-      return 31;
+      if (section === "Structure") {
+        const raw40 = Math.round(correctRatio * 40);
+        const table2 = {
+          40:68, 39:67, 38:65, 37:63, 36:61, 35:60, 34:58, 33:57, 32:56, 31:55,
+          30:54, 29:53, 28:52, 27:51, 26:50, 25:49, 24:48, 23:47, 22:46, 21:45,
+          20:44, 19:43, 18:42, 17:41, 16:40, 15:40, 14:38, 13:37, 12:36, 11:35,
+          10:33, 9:31, 8:29, 7:27, 6:26, 5:25, 4:23, 3:22, 2:21, 1:20, 0:20
+        };
+        return table2[raw40] || 20;
+      } else {
+        const raw50 = Math.round(correctRatio * 50);
+        const table3 = {
+          50:67, 49:66, 48:65, 47:63, 46:61, 45:60, 44:59, 43:58, 42:57, 41:56,
+          40:55, 39:54, 38:54, 37:53, 36:52, 35:52, 34:51, 33:50, 32:49, 31:48,
+          30:48, 29:47, 28:46, 27:46, 26:45, 25:44, 24:43, 23:43, 22:42, 21:41,
+          20:40, 19:39, 18:38, 17:37, 16:36, 15:35, 14:34, 13:32, 12:31, 11:30,
+          10:29, 9:28, 8:28, 7:27, 6:26, 5:25, 4:24, 3:23, 2:23, 1:22, 0:21
+        };
+        return table3[raw50] || 21;
+      }
     }
 
     // ============================================================================
     // 6. VIEW NAVIGATION CONTROLLER
     // ============================================================================
     function switchView(viewName) {
-      state.currentView = viewName;
-      if (window.TOEFLListening && viewName !== "listening" && viewName !== "simulation") {
+      if (viewName !== state.currentView) ListeningAudio.stop();
+      if (window.TOEFLListening && viewName !== "simulation") {
         window.TOEFLListening.stopAudio();
       }
+      state.currentView = viewName;
       const views = ["dashboard", "listening", "structure", "reading", "exercise", "simulation"];
-      if (viewName === "listening" && window.TOEFLListening) window.TOEFLListening.renderListeningView();
-      if (viewName === "simulation" && window.TOEFLSimulation) window.TOEFLSimulation.renderSimulationView();
+      if (viewName === "simulation" && window.TOEFLSimulation) {
+        window.TOEFLSimulation.renderSimulationView();
+      }
       views.forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) {
@@ -13129,7 +16019,7 @@
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               <div class="flex items-center gap-1.5">
                 <span class="px-2.5 py-1 rounded-md text-xs font-extrabold ${
-                  set.section === "Listening" ? "bg-sky-100 text-sky-800" : set.section === "Structure" ? "bg-indigo-100 text-indigo-800" : "bg-emerald-100 text-emerald-800"
+                  set.section === "Structure" ? "bg-indigo-100 text-indigo-800" : set.section === "Listening" ? "bg-purple-100 text-purple-900" : "bg-emerald-100 text-emerald-800"
                 }">${set.section}</span>
                 ${
                   set.category
@@ -13200,17 +16090,18 @@
       const set = findQuizSetById(setId);
       if (!set) return;
       if (isDemoMode() && !DEMO_UNLOCKED_QUIZ_IDS.has(setId)) {
-        openCloudLoginModal(`Paket "${set.title}" memerlukan Login untuk diakses. Tanpa login, kamu dapat mengakses 3 paket bagian awal (Structure Pre-Test Paper, Reading Pre-Test Paper, dan Structure Practice Set 1).`);
+        openCloudLoginModal(`Paket "${set.title}" memerlukan Login untuk diakses. Tanpa login, kamu dapat mengakses paket bagian awal (Listening Pre-Test & Paket Listening 1, Structure Pre-Test Paper, Reading Pre-Test Paper, dan Structure Practice Set 1).`);
         return;
       }
 
+      ListeningAudio.stop();
       state.activeSetId = setId;
       state.currentQuestionIndex = 0;
       state.userAnswers = {};
       state.checkedQuestions = {};
       state.flaggedQuestions = {};
-      state.playedAudioQuestions = {};
-      if (window.TOEFLListening) window.TOEFLListening.stopAudio();
+      state.listeningPlays = {};
+      state.listeningTranscriptOpen = {};
 
       document.getElementById("exercise-launcher").classList.add("hidden");
       document.getElementById("exercise-results").classList.add("hidden");
@@ -13265,20 +16156,21 @@
       const q = set.questions[state.currentQuestionIndex];
       const qNum = state.currentQuestionIndex + 1;
       const totalQ = set.questions.length;
+      const qClip = q.type === "listening" ? getListeningClip(q) : null;
+      if (ListeningAudio.isPlaying() && (!qClip || ListeningAudio.currentKey !== qClip.key)) {
+        ListeningAudio.stop();
+      }
       const selectedOpt = state.userAnswers[q.id];
       const isFlagged = !!state.flaggedQuestions[q.id];
       const isCheckedInPractice = state.selectedMode === "practice" && !!state.checkedQuestions[q.id];
 
-      if (window.TOEFLListening) window.TOEFLListening.stopAudio();
-      const isListeningQ = q.type === "listening";
-      const isListeningLockedPlay = isListeningQ && state.selectedMode === "exam" && state.playedAudioQuestions && !!state.playedAudioQuestions[q.id];
       const typeLabel =
-        isListeningQ
-          ? `Listening Comprehension (${q.part || "Audio"})`
-          : q.type === "structure"
+        q.type === "structure"
           ? "Structure (Sentence Completion)"
           : q.type === "written_expression"
           ? "Written Expression (Pilih Bagian Bergaris Bawah yang SALAH)"
+          : q.type === "listening"
+          ? `Listening Comprehension (${q.partLabel || "Section 1"})`
           : "Reading Comprehension";
 
       card.innerHTML = `
@@ -13302,23 +16194,6 @@
           </button>
         </div>
 
-        <!-- Optional Listening Audio Player Box -->
-        ${
-          isListeningQ
-            ? `<div class="p-4 rounded-xl bg-sky-50 border border-sky-200 flex flex-wrap items-center justify-between gap-3">
-                <div class="space-y-0.5">
-                  <p class="text-xs font-extrabold text-sky-950">🎧 Audio Soal #${qNum}${q.groupTitle ? " • " + escapeHtml(q.groupTitle) : ""}</p>
-                  <p id="runner-lis-status" class="text-[11px] text-sky-800">${isListeningLockedPlay ? "Rekaman sudah diputar (Mode Simulasi: maks. 1× putar)." : (state.selectedMode === "exam" ? "Mode Simulasi: klik Putar Audio (hanya 1× putar, tidak bisa mundur)." : "Mode Latihan: kamu bisa memutar ulang audio kapan saja.")}</p>
-                </div>
-                <div class="flex items-center gap-2">
-                  <button id="btn-runner-play-audio" type="button" ${isListeningLockedPlay ? "disabled" : ""} class="px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm transition ${isListeningLockedPlay ? "bg-slate-200 text-slate-500 cursor-not-allowed" : "bg-sky-600 hover:bg-sky-700 text-white"}">${isListeningLockedPlay ? "🔒 Sudah Diputar (1/1)" : "▶ Putar Audio"}</button>
-                  ${state.selectedMode === "practice" ? `<button id="btn-runner-stop-audio" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">⏹ Stop</button>` : ""}
-                </div>
-              </div>
-              ${isCheckedInPractice && Array.isArray(q.script) ? `<div class="p-3.5 rounded-xl bg-white border border-sky-200 text-xs space-y-1 text-slate-700"><p class="font-extrabold text-sky-900 mb-1">📝 Transkrip Audio:</p>${q.script.map(s => `<p><strong class="text-indigo-700">${escapeHtml(s.speaker)}:</strong> ${escapeHtml(s.text)}</p>`).join("")}</div>` : ""}`
-            : ""
-        }
-
         <!-- Optional Reading Passage Box -->
         ${
           q.type === "reading"
@@ -13333,6 +16208,9 @@
               </div>`
             : ""
         }
+
+        <!-- Optional Listening Audio Player -->
+        ${q.type === "listening" ? renderListeningRunnerBlock(q) : ""}
 
         <!-- Question Prompt -->
         <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-200/90">
@@ -13396,8 +16274,8 @@
 
         <!-- Footer Controls -->
         <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
-          <button id="btn-prev-q" ${(state.currentQuestionIndex === 0 || (isListeningQ && state.selectedMode === "exam")) ? "disabled" : ""} class="px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">
-            ${(isListeningQ && state.selectedMode === "exam") ? "🔒 Tidak Bisa Mundur" : "← Soal Sebelumnya"}
+          <button id="btn-prev-q" ${(state.currentQuestionIndex === 0 || (q.type === "listening" && state.selectedMode === "exam")) ? "disabled" : ""} class="px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">
+            ${(q.type === "listening" && state.selectedMode === "exam") ? "🔒 Tidak Bisa Mundur" : "← Soal Sebelumnya"}
           </button>
 
           <div class="flex items-center gap-2">
@@ -13421,6 +16299,8 @@
         </div>
       `;
 
+      if (q.type === "listening") wireListeningRunnerBlock(q);
+
       // Option click handler
       card.querySelectorAll(".quiz-opt-btn").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -13430,38 +16310,6 @@
           renderRunnerNav();
         });
       });
-
-      // Listening audio player handler
-      const btnRunnerPlay = document.getElementById("btn-runner-play-audio");
-      const btnRunnerStop = document.getElementById("btn-runner-stop-audio");
-      const runnerLisStatus = document.getElementById("runner-lis-status");
-      if (btnRunnerPlay && window.TOEFLListening) {
-        btnRunnerPlay.addEventListener("click", () => {
-          if (state.selectedMode === "exam") {
-            if (state.playedAudioQuestions && state.playedAudioQuestions[q.id]) return;
-            state.playedAudioQuestions = state.playedAudioQuestions || {};
-            state.playedAudioQuestions[q.id] = true;
-            btnRunnerPlay.disabled = true;
-            btnRunnerPlay.className = "px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm bg-slate-200 text-slate-500 cursor-not-allowed";
-            btnRunnerPlay.textContent = "🔊 Sedang Diputar...";
-          }
-          window.TOEFLListening.playItem(q, {
-            rate: 1.0,
-            onSpeakerChange: (spk) => { if (runnerLisStatus && spk) runnerLisStatus.textContent = `Sedang berbicara: ${spk}...`; },
-            onEnd: () => {
-              if (state.selectedMode === "exam") btnRunnerPlay.textContent = "🔒 Sudah Diputar (1/1)";
-              if (runnerLisStatus) runnerLisStatus.textContent = "Audio selesai diputar.";
-            },
-            onError: (m) => { if (runnerLisStatus) runnerLisStatus.textContent = m; }
-          });
-        });
-      }
-      if (btnRunnerStop && window.TOEFLListening) {
-        btnRunnerStop.addEventListener("click", () => {
-          window.TOEFLListening.stopAudio();
-          if (runnerLisStatus) runnerLisStatus.textContent = "Pemutaran dihentikan.";
-        });
-      }
 
       // Flag handler
       const flagBtn = document.getElementById("btn-flag-question");
@@ -13486,6 +16334,7 @@
       const prevBtn = document.getElementById("btn-prev-q");
       if (prevBtn) {
         prevBtn.addEventListener("click", () => {
+          if (q.type === "listening" && state.selectedMode === "exam") return;
           if (state.currentQuestionIndex > 0) {
             state.currentQuestionIndex--;
             renderRunnerQuestion();
@@ -13537,16 +16386,22 @@
           cls += " ring-2 ring-offset-1 ring-indigo-600";
         }
 
+        const isListeningExamBackLocked = (set.section === "Listening" || q.type === "listening") && state.selectedMode === "exam" && idx < state.currentQuestionIndex;
         return `
-          <button data-qnav="${idx}" class="qnav-btn h-9 rounded-lg text-xs font-bold transition ${cls}">
-            ${idx + 1}
+          <button data-qnav="${idx}" ${isListeningExamBackLocked ? "disabled title='Mode Ujian Listening: tidak dapat kembali ke soal sebelumnya'" : ""} class="qnav-btn h-9 rounded-lg text-xs font-bold transition ${cls} ${isListeningExamBackLocked ? "opacity-50 cursor-not-allowed" : ""}">
+            ${isListeningExamBackLocked ? "🔒" : (idx + 1)}
           </button>
         `;
       }).join("");
 
       nav.querySelectorAll(".qnav-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          state.currentQuestionIndex = parseInt(btn.getAttribute("data-qnav"), 10);
+          const targetIdx = parseInt(btn.getAttribute("data-qnav"), 10);
+          const curQ = set.questions[state.currentQuestionIndex];
+          if ((set.section === "Listening" || (curQ && curQ.type === "listening")) && state.selectedMode === "exam" && targetIdx < state.currentQuestionIndex) {
+            return;
+          }
+          state.currentQuestionIndex = targetIdx;
           renderRunnerQuestion();
           renderRunnerNav();
         });
@@ -13555,6 +16410,7 @@
 
     function finishQuizSession(autoSubmittedByTimer) {
       stopQuizTimer();
+      ListeningAudio.stop();
       const set = findQuizSetById(state.activeSetId);
       const resultsEl = document.getElementById("exercise-results");
       if (!set || !resultsEl) return;
@@ -13569,7 +16425,7 @@
       set.questions.forEach((q, idx) => {
         const uAns = state.userAnswers[q.id];
         const isFlagged = !!state.flaggedQuestions[q.id];
-        const qSection = q.type === "reading" ? "Reading" : "Structure";
+        const qSection = q.type === "reading" ? "Reading" : q.type === "listening" ? "Listening" : "Structure";
         const mapped = mapSkillTagToModule(qSection, q.skillTag);
 
         if (!state.moduleMastery[mapped.key]) {
@@ -13588,7 +16444,7 @@
               status: "review",
               mapped
             });
-            if (!state.mistakeBank.some(m => m.prompt === q.prompt)) {
+            if (!state.mistakeBank.some(m => m.prompt === q.prompt && (m.audioKey || "") === (q.audioKey || ""))) {
               state.mistakeBank.unshift({ ...q });
             }
             recommendedModulesMap[mapped.key] = mapped;
@@ -13600,7 +16456,7 @@
             status: "weak",
             mapped
           });
-          if (!state.mistakeBank.some(m => m.prompt === q.prompt)) {
+          if (!state.mistakeBank.some(m => m.prompt === q.prompt && (m.audioKey || "") === (q.audioKey || ""))) {
             state.mistakeBank.unshift({ ...q });
           }
           recommendedModulesMap[mapped.key] = mapped;
@@ -13611,6 +16467,7 @@
       renderPersonalizedHub();
       renderStructureModuleList();
       renderReadingSection();
+      renderListeningSection();
 
       const total = set.questions.length;
       const ratio = correctCount / total;
@@ -13660,7 +16517,7 @@
               <div>
                 <p class="text-[11px] uppercase tracking-wider text-indigo-200">Skor TOEFL</p>
                 <p class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-0.5">${convertedScore}</p>
-                <p class="text-[10px] text-indigo-200">Skala 20–68</p>
+                <p class="text-[10px] text-indigo-200">${set.section === "Listening" ? "Skala 24–68" : "Skala 20–68"}</p>
               </div>
             </div>
           </div>
@@ -13681,6 +16538,8 @@
                       ${Object.values(recommendedModulesMap).map(m => {
                         const label = m.kind === "structure"
                           ? `🧩 Structure ${STRUCTURE_MODULES[m.index]?.badge}: ${STRUCTURE_MODULES[m.index]?.title}`
+                          : m.kind === "listening"
+                          ? `🎧 Listening ${LISTENING_GROUPS[m.index]?.badge}: ${LISTENING_GROUPS[m.index]?.title}`
                           : `📖 Reading ${READING_GROUPS[m.index]?.badge}: ${READING_GROUPS[m.index]?.title}`;
                         return `
                           <button type="button" data-jump-kind="${m.kind}" data-jump-idx="${m.index}" class="diag-jump-mod-btn px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
@@ -13745,6 +16604,8 @@
                   ${q.promptHtml ? q.promptHtml : q.prompt}
                 </p>
 
+                ${q.type === "listening" ? renderListeningResultTranscript(q) : ""}
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
                   <div class="p-3 rounded-xl border ${
                     isCorrect
@@ -13778,6 +16639,16 @@
         btn.addEventListener("click", () => {
           const kind = btn.getAttribute("data-jump-kind");
           const idx = parseInt(btn.getAttribute("data-jump-idx"), 10);
+          if (kind === "listening") {
+            if (isDemoMode() && idx > 0) {
+              openCloudLoginModal(`Grup Listening ini memerlukan Login untuk diakses.`);
+              return;
+            }
+            state.activeListeningGroupIndex = idx;
+            renderListeningSection();
+            switchView("listening");
+            return;
+          }
           if (kind === "reading") {
             if (isDemoMode() && idx > 0) {
               openCloudLoginModal(`Grup Reading ini memerlukan Login untuk diakses.`);
@@ -13908,10 +16779,32 @@
       renderActiveStructureModule();
       renderAll60SkillsDirectory();
       renderReadingSection();
+      renderListeningSection();
       renderQuizLauncher();
 
-      // Bridge untuk modul Fase 2 (Listening & Full 3-Section Simulation)
+      // Bridge untuk modul Fase 3 (Full 3-Section Simulation 140 Soal & Sertifikat QR)
       window.TOEFLAppBridge = {
+        getFullListeningQuestions: () => {
+          const pre = LISTENING_SETS.find(s => s.id === "listening-pretest-paper") || LISTENING_SETS[0];
+          if (!pre || !Array.isArray(pre.questions)) return [];
+          const spLabel = (s) => s === "W" ? "Woman" : s === "M" ? "Man" : "Narrator";
+          const spVoice = (s) => s === "W" ? "female" : s === "M" ? "male" : "narrator";
+          return pre.questions.map((q) => {
+            const rawLines = q.talkId && LISTENING_TALKS_DB[q.talkId] ? LISTENING_TALKS_DB[q.talkId].lines : (q.audioLines || []);
+            return {
+              id: q.id,
+              part: q.part || "Part A",
+              skillTag: q.skillTag || "Listening Skill",
+              groupTitle: q.talkTitle || "",
+              audioUrl: q.audioSrc || "",
+              script: rawLines.map(l => ({ speaker: spLabel(l.s), voice: spVoice(l.s), text: l.t })),
+              prompt: q.prompt,
+              options: q.options,
+              correct: q.correct,
+              explanation: q.explanation
+            };
+          });
+        },
         getFullStructureSet: () => ALL_SKILL_STRUCTURE_SETS.find(s => s.id === "struct-pretest-paper") || ALL_SKILL_STRUCTURE_SETS[0],
         getFullReadingSet: () => ALL_SKILL_READING_SETS.find(s => s.id === "reading-pretest-paper") || ALL_SKILL_READING_SETS[0],
         getPassageHtml: (pid) => (typeof READING_PASSAGES_DB !== "undefined" && READING_PASSAGES_DB[pid]) ? READING_PASSAGES_DB[pid] : "",
@@ -13919,7 +16812,6 @@
         getUserName: () => (state.cloudUser && state.cloudUser.name) ? state.cloudUser.name : "Peserta TOEFL",
         saveSimulationResult: (rec) => saveHistoryRecord(rec)
       };
-      if (window.TOEFLListening) window.TOEFLListening.renderListeningView();
       if (window.TOEFLSimulation) window.TOEFLSimulation.renderSimulationView();
 
       // Top navigation buttons
@@ -13930,6 +16822,7 @@
       });
 
       // Hero & Quick nav buttons
+      document.getElementById("hero-btn-listening").addEventListener("click", () => switchView("listening"));
       document.getElementById("hero-btn-structure").addEventListener("click", () => switchView("structure"));
       document.getElementById("hero-btn-reading").addEventListener("click", () => switchView("reading"));
       document.getElementById("hero-btn-exam").addEventListener("click", () => {
@@ -14016,6 +16909,7 @@
       // Runner Quit / Finish buttons
       document.getElementById("btn-quit-quiz").addEventListener("click", () => {
         stopQuizTimer();
+        ListeningAudio.stop();
         document.getElementById("exercise-runner").classList.add("hidden");
         document.getElementById("exercise-launcher").classList.remove("hidden");
       });
@@ -14037,29 +16931,18 @@
       const structRawInput = document.getElementById("calc-struct-raw");
       const readRawInput = document.getElementById("calc-read-raw");
       function updateModalCalc() {
-        const lVal = Math.max(0, Math.min(50, parseInt((listenRawInput && listenRawInput.value) || "0", 10)));
-        const sVal = Math.max(0, Math.min(40, parseInt(structRawInput.value || "0", 10)));
-        const rVal = Math.max(0, Math.min(50, parseInt(readRawInput.value || "0", 10)));
-        const lConv = window.TOEFLScoring ? window.TOEFLScoring.convertRawScore("Listening", lVal) : 54;
-        const sConv = window.TOEFLScoring ? window.TOEFLScoring.convertRawScore("Structure", sVal) : 54;
-        const rConv = window.TOEFLScoring ? window.TOEFLScoring.convertRawScore("Reading", rVal) : 54;
-        const lEl = document.getElementById("calc-listen-conv");
-        if (lEl) lEl.textContent = lConv;
+        const lVal = Math.max(0, Math.min(50, parseInt(listenRawInput.value || "0", 10) || 0));
+        const sVal = Math.max(0, Math.min(40, parseInt(structRawInput.value || "0", 10) || 0));
+        const rVal = Math.max(0, Math.min(50, parseInt(readRawInput.value || "0", 10) || 0));
+        const lConv = convertLongmanScore("Listening", lVal / 50);
+        const sConv = convertLongmanScore("Structure", sVal / 40);
+        const rConv = convertLongmanScore("Reading", rVal / 50);
+        document.getElementById("calc-listen-conv").textContent = lConv;
         document.getElementById("calc-struct-conv").textContent = sConv;
         document.getElementById("calc-read-conv").textContent = rConv;
-        const totalEl = document.getElementById("calc-total-toefl");
-        const cefrEl = document.getElementById("calc-cefr-badge");
-        if (totalEl && window.TOEFLScoring) {
-          const total = window.TOEFLScoring.calculateTotalScore(lConv, sConv, rConv, true);
-          const cefr = window.TOEFLScoring.getCefrLevel(total);
-          totalEl.textContent = String(total);
-          if (cefrEl) {
-            cefrEl.textContent = `${cefr.code} — ${cefr.label}`;
-            cefrEl.className = `inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${cefr.badgeClass}`;
-          }
-        }
+        document.getElementById("calc-total-score").textContent = Math.round(((lConv + sConv + rConv) * 10) / 3);
       }
-      if (listenRawInput) listenRawInput.addEventListener("input", updateModalCalc);
+      listenRawInput.addEventListener("input", updateModalCalc);
       structRawInput.addEventListener("input", updateModalCalc);
       readRawInput.addEventListener("input", updateModalCalc);
       updateModalCalc();
@@ -14081,13 +16964,14 @@
           box.innerHTML = "<p class=\"py-2 text-slate-400 text-center\">Belum ada sertifikat simulasi.</p>";
           return;
         }
+        const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
         box.innerHTML = certs.slice(0, 6).map((c) => `
           <div class="py-1.5 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <p class="font-mono font-bold text-slate-800 truncate">${escapeHtml(c.certificate_number)}</p>
-              <p class="text-[10px] text-slate-400">Skor ${c.total_score} • CEFR ${escapeHtml(c.cefr_level)}</p>
+              <p class="font-mono font-bold text-slate-800 truncate">${esc(c.certificate_number)}</p>
+              <p class="text-[10px] text-slate-400">Skor ${c.total_score} • CEFR ${esc(c.cefr_level)}</p>
             </div>
-            <button type="button" data-open-cert="${escapeHtml(c.certificate_number)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${c.status === "paid" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">
+            <button type="button" data-open-cert="${esc(c.certificate_number)}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${c.status === "paid" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">
               ${c.status === "paid" ? "Unduh PDF" : "Buka Kunci"}
             </button>
           </div>
@@ -14154,6 +17038,7 @@
             }
             loginToCloudAccount(res.user, true);
             await hydrateUserDataFromSupabase(res.user.id);
+            renderProfileCertificates();
           } else {
             const derivedName = emailVal.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase()) || "Siswa TOEFL";
             loginToCloudAccount({ name: derivedName, email: emailVal || "siswa@email.com", provider: "Mode Lokal" }, true);
@@ -14273,6 +17158,7 @@
         applyVisualComfortState();
         renderActiveStructureModule();
         renderReadingSection();
+        renderListeningSection();
       }
       if (btnFocusMode) {
         btnFocusMode.addEventListener("click", () => toggleFocusMode());
