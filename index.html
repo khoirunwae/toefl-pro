@@ -12984,6 +12984,7 @@
         stop
       };
     })();
+    window.ListeningAudioEngine = ListeningAudio;
 
     function highlightListeningLine(clipKey, lineIdx) {
       document.querySelectorAll(`[data-lclip="${clipKey}"] [data-lline]`).forEach(el => {
@@ -13420,11 +13421,12 @@
         id: "lis-extra-" + (item.id || (idx + 1)),
         type: "listening",
         part: item.part || "Part A",
+        partLabel: item.groupTitle || (item.part === "Part A" ? "Part A • Short Dialogues" : item.part === "Part B" ? "Part B • Longer Conversations" : item.part === "Part C" ? "Part C • Talks" : (item.part || "Listening")),
         skillTag: item.skillTag || "Listening Skill",
         audioKey: "lis-extra-" + (item.id || (idx + 1)),
         audioSrc: item.audioUrl || null,
         talkTitle: item.groupTitle || (item.part ? ("Listening " + item.part) : ""),
-        audioLines: (item.script || []).map(line => ({
+        script: (item.script || []).map(line => ({
           s: speakerCode(line.speaker, line.voice),
           t: line.text
         })),
@@ -16790,14 +16792,30 @@
           const spLabel = (s) => s === "W" ? "Woman" : s === "M" ? "Man" : "Narrator";
           const spVoice = (s) => s === "W" ? "female" : s === "M" ? "male" : "narrator";
           return pre.questions.map((q) => {
-            const rawLines = q.talkId && LISTENING_TALKS_DB[q.talkId] ? LISTENING_TALKS_DB[q.talkId].lines : (q.audioLines || []);
+            const talkObj = q.talkId && typeof LISTENING_TALKS_DB !== "undefined" ? LISTENING_TALKS_DB[q.talkId] : null;
+            const rawLines = talkObj && Array.isArray(talkObj.lines) && talkObj.lines.length
+              ? talkObj.lines
+              : (Array.isArray(q.script) && q.script.length ? q.script : (Array.isArray(q.audioLines) ? q.audioLines : []));
+            const cleanPrompt = String(q.prompt || "").replace(/^\d+\.\s*/, "").trim();
+            const mappedLines = rawLines
+              .map(l => ({
+                speaker: spLabel(l.s || l.speaker),
+                voice: l.voice || spVoice(l.s || l.speaker),
+                s: l.s || (l.voice === "female" ? "W" : l.voice === "male" ? "M" : "N"),
+                text: String(l.t !== undefined ? l.t : (l.text || "")).trim()
+              }))
+              .filter(l => l.text.length > 0);
             return {
               id: q.id,
-              part: q.part || "Part A",
+              part: q.part || "A",
+              partLabel: q.partLabel || (q.part === "B" ? "Part B • Longer Conversations" : q.part === "C" ? "Part C • Talks" : "Part A • Short Dialogues"),
               skillTag: q.skillTag || "Listening Skill",
-              groupTitle: q.talkTitle || "",
-              audioUrl: q.audioSrc || "",
-              script: rawLines.map(l => ({ speaker: spLabel(l.s), voice: spVoice(l.s), text: l.t })),
+              talkId: q.talkId || "",
+              audioKey: q.audioKey || q.talkId || q.id,
+              groupTitle: q.talkTitle || (talkObj ? talkObj.title : ""),
+              audioUrl: q.audioSrc || (talkObj && talkObj.audioSrc ? talkObj.audioSrc : ""),
+              script: mappedLines,
+              questionText: cleanPrompt,
               prompt: q.prompt,
               options: q.options,
               correct: q.correct,
