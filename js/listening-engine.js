@@ -7,8 +7,9 @@
   "use strict";
 
   let activeAudioEl = null;
-  let isSpeaking = false;
+  let speakingFlag = false;
   let activePlaybackId = 0;
+  const keepAlive = [];
 
   function esc(str) {
     return String(str || "").replace(/[&<>"']/g, (c) => ({
@@ -16,9 +17,40 @@
     }[c]));
   }
 
+  function normalizeScript(item) {
+    if (!item) return [];
+    const raw = Array.isArray(item.script) && item.script.length
+      ? item.script
+      : (Array.isArray(item.audioLines) && item.audioLines.length
+          ? item.audioLines
+          : (Array.isArray(item.lines) ? item.lines : []));
+    return raw
+      .map((line) => {
+        if (!line) return null;
+        const text = String(line.text !== undefined ? line.text : (line.t !== undefined ? line.t : "")).trim();
+        if (!text) return null;
+        const sRaw = String(line.s || "").toUpperCase();
+        const vRaw = String(line.voice || "").toLowerCase();
+        const spRaw = String(line.speaker || "").toLowerCase();
+        let code = "N";
+        if (sRaw === "W" || vRaw === "female" || spRaw.includes("woman")) code = "W";
+        else if (sRaw === "M" || vRaw === "male" || spRaw.includes("man")) code = "M";
+        const speaker = line.speaker || (code === "W" ? "Woman" : code === "M" ? "Man" : "Narrator");
+        const voice = line.voice || (code === "W" ? "female" : code === "M" ? "male" : "narrator");
+        return { speaker, voice, s: code, t: text, text };
+      })
+      .filter(Boolean);
+  }
+
   function stopAudio() {
     activePlaybackId++;
-    isSpeaking = false;
+    speakingFlag = false;
+    keepAlive.length = 0;
+    if (global.ListeningAudioEngine && typeof global.ListeningAudioEngine.stop === "function") {
+      try {
+        global.ListeningAudioEngine.stop();
+      } catch (e) {}
+    }
     if (activeAudioEl) {
       try {
         activeAudioEl.pause();
@@ -28,33 +60,45 @@
     }
     if (global.speechSynthesis) {
       try {
-        global.speechSynthesis.cancel();
+        if (global.speechSynthesis.speaking || global.speechSynthesis.pending) {
+          global.speechSynthesis.cancel();
+        }
       } catch (e) {}
     }
+  }
+
+  function isSpeaking() {
+    return speakingFlag || !!(global.ListeningAudioEngine && global.ListeningAudioEngine.isPlaying());
   }
 
   function pickVoice(voiceRole) {
     if (!global.speechSynthesis) return null;
     const voices = global.speechSynthesis.getVoices() || [];
-    const enVoices = voices.filter((v) => /^en(-|_)/i.test(v.lang));
-    const usVoices = enVoices.filter((v) => /en(-|_)US/i.test(v.lang));
-    const pool = usVoices.length > 0 ? usVoices : enVoices;
-    if (pool.length === 0) return null;
+    const enVoices = voices.filter((v) => /^en(-|_|$)/i.test(v.lang || ""));
+    if (enVoices.length === 0) return null;
+    const score = (v) => {
+      let s = 0;
+      if (/^en[-_]US/i.test(v.lang)) s += 3;
+      else if (/^en[-_]GB/i.test(v.lang)) s += 2;
+      if (v.localService) s += 4;
+      return s;
+    };
+    const pool = enVoices.slice().sort((a, b) => score(b) - score(a));
 
     if (voiceRole === "female") {
-      return pool.find((v) => /female|samantha|victoria|zira|aria|jenny|google us english/i.test(v.name)) || pool[0];
+      return pool.find((v) => /female|woman|samantha|victoria|zira|aria|jenny|google us english/i.test(v.name)) || pool[0];
     }
     if (voiceRole === "male") {
-      return pool.find((v) => /male|alex|daniel|david|guy|mark|fred/i.test(v.name)) || pool[Math.min(1, pool.length - 1)];
+      return pool.find((v) => !/female|woman/i.test(v.name) && /male|alex|daniel|david|guy|mark|fred/i.test(v.name)) || pool[Math.min(1, pool.length - 1)];
     }
     return pool[0];
   }
 
   /**
    * Memutar audio item Listening:
-   * - Jika audioUrl tersedia (misal dari Supabase Storage), memutar file MP3/WAV langsung.
-   * - Jika belum ada audioUrl, otomatis membacakan naskah multi-pembicara (Man/Woman/Narrator)
-   *   menggunakan Web Speech API browser secara natural.
+   * - Jika audioUrl / audioSrc tersedia, memutar file MP3/WAV langsung.
+   * - Jika tidak, otomatis memanfaatkan ListeningAudioEngine (Web Speech API yang tahan error)
+   *   dengan fallback ke SpeechSynthesis langsung.
    */
   function playItem(item, options) {
     const opts = options || {};
@@ -63,69 +107,160 @@
     const onEnd = opts.onEnd || function () {};
     const onError = opts.onError || function () {};
 
-    stopAudio();
+    const hasAudioSrc = !!(item && (item.audioUrl || item.audioSrc));
+    const useMainEngine = !hasAudioSrc && !!(global.ListeningAudioEngine && typeof global.ListeningAudioEngine.play === "function");
+    if (useMainEngine) {
+      activePlaybackId++;
+      if (activeAudioEl) {
+        try { activeAudioEl.pause(); activeAudioEl.currentTime = 0; } catch (e) {}
+        activeAudioEl = null;
+      }
+    } else {
+      stopAudio();
+    }
     const myId = activePlaybackId;
-    isSpeaking = true;
+    speakingFlag = true;
 
-    if (item && item.audioUrl) {
-      const audio = new Audio(item.audioUrl);
+    const audioSrc = item && (item.audioUrl || item.audioSrc);
+    if (audioSrc) {
+      const audio = new Audio(audioSrc);
       audio.playbackRate = rate;
       activeAudioEl = audio;
       onSpeakerChange("Audio Rekaman", "narrator");
       audio.onended = () => {
         if (myId !== activePlaybackId) return;
-        isSpeaking = false;
+        speakingFlag = false;
+        onSpeakerChange("", "");
         onEnd();
       };
       audio.onerror = () => {
         if (myId !== activePlaybackId) return;
-        isSpeaking = false;
-        onError("Gagal memutar file audio.");
+        speakingFlag = false;
+        onError("Gagal memutar file audio rekaman. Coba ulangi atau gunakan transkrip darurat.");
       };
       audio.play().catch(() => {
         if (myId !== activePlaybackId) return;
-        isSpeaking = false;
-        onError("Browser memblokir pemutaran otomatis. Klik tombol Putar kembali.");
+        speakingFlag = false;
+        onError("Browser memblokir pemutaran otomatis. Klik tombol Putar Audio kembali.");
       });
       return;
     }
 
-    const script = (item && Array.isArray(item.script)) ? item.script : [];
-    if (!global.speechSynthesis || script.length === 0) {
-      isSpeaking = false;
-      onError("Browser ini tidak mendukung Web Speech API untuk audio sintetis.");
+    const script = normalizeScript(item);
+    if (script.length === 0) {
+      speakingFlag = false;
+      onError("Naskah audio untuk soal ini tidak ditemukan.");
       return;
     }
 
+    const ttsSupported = typeof global.speechSynthesis !== "undefined" && !!global.speechSynthesis && typeof global.SpeechSynthesisUtterance === "function";
+    if (!ttsSupported) {
+      speakingFlag = false;
+      onError("Browser ini tidak mendukung Web Speech API. Coba buka di Chrome atau Edge terbaru, atau gunakan transkrip darurat di bawah.");
+      return;
+    }
+
+    // Delegasikan ke ListeningAudioEngine (memiliki prioritas suara lokal, keepAlive, watchdog 3 detik, dan retry otomatis)
+    if (global.ListeningAudioEngine && typeof global.ListeningAudioEngine.play === "function") {
+      const clipKey = "sim-" + ((item && (item.id || item.audioKey)) || myId) + "-" + myId;
+      const startedOk = global.ListeningAudioEngine.play(
+        clipKey,
+        script.map((l) => ({ s: l.s, t: l.t })),
+        {
+          rate,
+          onLine: (lineIdx) => {
+            if (myId !== activePlaybackId) return;
+            const ln = script[lineIdx];
+            if (ln) onSpeakerChange(ln.speaker, ln.voice);
+          },
+          onEnd: () => {
+            if (myId !== activePlaybackId) return;
+            speakingFlag = false;
+            onSpeakerChange("", "");
+            onEnd();
+          },
+          onFail: () => {
+            if (myId !== activePlaybackId) return;
+            speakingFlag = false;
+            onSpeakerChange("", "");
+            onError("Suara TTS perangkat tidak merespons. Pastikan volume/suara bahasa Inggris aktif (atau gunakan Chrome/Edge), lalu coba putar ulang atau buka transkrip darurat.");
+          }
+        }
+      );
+      if (startedOk === false) {
+        speakingFlag = false;
+        onError("Browser tidak dapat memulai pemutaran suara. Coba buka di Chrome atau Edge terbaru, atau gunakan transkrip darurat di bawah.");
+      }
+      return;
+    }
+
+    // Fallback Web Speech API langsung (jika engine utama tidak dimuat)
     let idx = 0;
+    let startedAny = false;
+    let useDefaultVoice = false;
+
     function speakNext() {
       if (myId !== activePlaybackId) return;
       if (idx >= script.length) {
-        isSpeaking = false;
+        speakingFlag = false;
         onSpeakerChange("", "");
         onEnd();
         return;
       }
-      const line = script[idx++];
-      onSpeakerChange(line.speaker || "Speaker", line.voice || "narrator");
+      const line = script[idx];
+      onSpeakerChange(line.speaker, line.voice);
 
       const utter = new SpeechSynthesisUtterance(line.text);
       utter.lang = "en-US";
       utter.rate = rate;
-      utter.pitch = line.voice === "female" ? 1.12 : (line.voice === "male" ? 0.88 : 1.0);
-      const voice = pickVoice(line.voice);
-      if (voice) utter.voice = voice;
+      utter.pitch = line.voice === "female" ? 1.15 : (line.voice === "male" ? 0.85 : 1.0);
+      const voice = useDefaultVoice ? null : pickVoice(line.voice);
+      if (voice) {
+        utter.voice = voice;
+        utter.lang = voice.lang || "en-US";
+      }
 
+      let lineStarted = false;
+      utter.onstart = () => {
+        if (myId !== activePlaybackId) return;
+        lineStarted = true;
+        startedAny = true;
+      };
       utter.onend = () => {
         if (myId !== activePlaybackId) return;
+        idx++;
         setTimeout(speakNext, 260);
       };
-      utter.onerror = () => {
+      utter.onerror = (e) => {
         if (myId !== activePlaybackId) return;
-        isSpeaking = false;
-        onEnd();
+        if (e && (e.error === "interrupted" || e.error === "canceled")) return;
+        if (!startedAny && !useDefaultVoice) {
+          useDefaultVoice = true;
+          try { global.speechSynthesis.cancel(); } catch (err) {}
+          setTimeout(speakNext, 150);
+          return;
+        }
+        speakingFlag = false;
+        onError("Gagal memutar suara TTS di browser ini. Coba ulangi atau gunakan transkrip darurat.");
       };
+      keepAlive.push(utter);
+      try {
+        if (global.speechSynthesis.paused) global.speechSynthesis.resume();
+      } catch (e) {}
       global.speechSynthesis.speak(utter);
+
+      setTimeout(() => {
+        if (myId === activePlaybackId && !lineStarted && !startedAny) {
+          if (!useDefaultVoice) {
+            useDefaultVoice = true;
+            try { global.speechSynthesis.cancel(); } catch (err) {}
+            setTimeout(speakNext, 150);
+          } else {
+            speakingFlag = false;
+            onError("Suara TTS tidak merespons di perangkat ini. Coba gunakan Chrome/Edge atau buka transkrip darurat.");
+          }
+        }
+      }, 3000);
     }
 
     speakNext();
@@ -453,6 +588,8 @@
   global.TOEFLListening = {
     playItem,
     stopAudio,
+    isSpeaking,
+    normalizeScript,
     renderListeningView
   };
 })(window);

@@ -18,6 +18,11 @@
     answers: {}, // { qId: optionIndex }
     flagged: {}, // { qId: true } -> bendera ragu-ragu
     playedOnce: {}, // { qId: true } -> strict 1x play lock in exam mode
+    playedTalks: {}, // { talkId: true } -> track Part B/C conversation/talk playback
+    audioErrorMsg: {}, // { qId: string } -> error message if TTS fails
+    transcriptOpen: {}, // { qId: true } -> emergency transcript toggle on audio failure
+    playingQId: null,
+    activeAudioStatus: "",
     remainingSec: 0,
     timerHandle: null,
     resultSummary: null,
@@ -107,7 +112,7 @@
   }
 
   function startSimulation(preset) {
-    if (global.TOEFLListening) global.TOEFLListening.stopAudio();
+    sim.playingQId = null; sim.activeAudioStatus = ""; if (global.TOEFLListening) global.TOEFLListening.stopAudio();
     stopTimer();
 
     sim.preset = preset || "full";
@@ -117,6 +122,11 @@
     sim.answers = {};
     sim.flagged = {};
     sim.playedOnce = {};
+    sim.playedTalks = {};
+    sim.audioErrorMsg = {};
+    sim.transcriptOpen = {};
+    sim.playingQId = null;
+    sim.activeAudioStatus = "";
     sim.resultSummary = null;
     sim.activeCertRecord = null;
     sim.phase = "running";
@@ -146,7 +156,7 @@
   }
 
   function advanceSection(autoByTimer) {
-    if (global.TOEFLListening) global.TOEFLListening.stopAudio();
+    sim.playingQId = null; sim.activeAudioStatus = ""; if (global.TOEFLListening) global.TOEFLListening.stopAudio();
     stopTimer();
 
     if (sim.sectionIndex < sim.sections.length - 1) {
@@ -160,7 +170,7 @@
   }
 
   async function finishFullSimulation() {
-    if (global.TOEFLListening) global.TOEFLListening.stopAudio();
+    sim.playingQId = null; sim.activeAudioStatus = ""; if (global.TOEFLListening) global.TOEFLListening.stopAudio();
     stopTimer();
 
     const breakdown = sim.sections.map((sec) => {
@@ -276,11 +286,11 @@
             <div class="space-y-2">
               <div class="flex items-center justify-between">
                 <span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-bold">Standar Resmi</span>
-                <span class="text-xs font-bold text-indigo-700">~105 Menit</span>
+                <span class="text-xs font-bold text-indigo-700">115 Menit</span>
               </div>
               <h3 class="text-lg font-extrabold text-slate-900">Simulasi Standar Penuh (3 Seksi)</h3>
               <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4">
-                <li><strong>Section 1 Listening:</strong> 30 soal audio (1× putar, tidak bisa mundur) • 25 menit</li>
+                <li><strong>Section 1 Listening:</strong> 50 soal audio (1× putar, tidak bisa mundur) • 35 menit</li>
                 <li><strong>Section 2 Structure:</strong> 40 soal resmi (bisa tandai ragu-ragu) • 25 menit</li>
                 <li><strong>Section 3 Reading:</strong> 50 soal / 5 wacana penuh (bisa tandai ragu-ragu) • 55 menit</li>
               </ul>
@@ -495,19 +505,57 @@
         </div>
 
         <!-- Listening Audio Box -->
-        ${isListening ? `
-          <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 flex flex-wrap items-center justify-between gap-3">
-            <div class="space-y-0.5">
-              <p class="text-xs font-extrabold text-sky-950">🎧 Rekaman Audio Soal #${sim.qIndex + 1}</p>
-              <p id="sim-lis-status" class="text-[11px] text-sky-800">
-                ${alreadyPlayed ? "Rekaman sudah diputar (batas resmi TOEFL: 1× putar)." : "Klik Putar Audio. Rekaman hanya bisa didengarkan 1 kali."}
-              </p>
+        ${isListening ? (() => {
+          const isCurrentlyPlaying = sim.playingQId === q.id && global.TOEFLListening && global.TOEFLListening.isSpeaking && global.TOEFLListening.isSpeaking();
+          const hasTalkAlreadyPlayed = !!(q.talkId && sim.playedTalks[q.talkId] && !alreadyPlayed && q.questionText);
+          const errMsg = sim.audioErrorMsg[q.id] || "";
+          const showEmergencyTranscript = !!sim.transcriptOpen[q.id];
+          const statusText = isCurrentlyPlaying
+            ? (sim.activeAudioStatus || "🔊 Sedang memutar rekaman...")
+            : errMsg
+              ? errMsg
+              : alreadyPlayed
+                ? "Rekaman sudah diputar (batas resmi TOEFL: 1× putar)."
+                : hasTalkAlreadyPlayed
+                  ? "Percakapan/talk sudah diputar pada soal sebelumnya (batas 1×). Klik tombol untuk memutar pertanyaan soal ini."
+                  : "Klik Putar Audio. Rekaman hanya bisa didengarkan 1 kali.";
+          const btnLabel = isCurrentlyPlaying
+            ? "🔊 Sedang Diputar..."
+            : alreadyPlayed
+              ? "🔒 Sudah Diputar (1/1)"
+              : hasTalkAlreadyPlayed
+                ? "▶ Putar Pertanyaan (1×)"
+                : "▶ Putar Audio (1×)";
+          const scriptLines = (global.TOEFLListening && global.TOEFLListening.normalizeScript) ? global.TOEFLListening.normalizeScript(q) : (q.script || []);
+          return `
+          <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-0.5 min-w-0 flex-1">
+                <p class="text-xs font-extrabold text-sky-950">🎧 Rekaman Audio Soal #${sim.qIndex + 1}${q.groupTitle ? " • " + esc(q.groupTitle) : ""}</p>
+                <p id="sim-lis-status" class="text-[11px] ${errMsg ? "text-rose-700 font-semibold" : "text-sky-800"}">
+                  ${esc(statusText)}
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${errMsg && scriptLines.length > 0 ? `
+                  <button id="btn-sim-toggle-transcript" type="button" class="px-3 py-2.5 rounded-xl text-xs font-bold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 transition">
+                    ${showEmergencyTranscript ? "🙈 Sembunyikan Transkrip" : "📄 Transkrip Darurat"}
+                  </button>
+                ` : ""}
+                <button id="btn-sim-play-audio" type="button" ${(alreadyPlayed || isCurrentlyPlaying) ? "disabled" : ""} class="px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-sm transition ${(alreadyPlayed || isCurrentlyPlaying) ? "bg-slate-200 text-slate-500 cursor-not-allowed" : "bg-sky-600 hover:bg-sky-700 text-white"}">
+                  ${btnLabel}
+                </button>
+              </div>
             </div>
-            <button id="btn-sim-play-audio" type="button" ${alreadyPlayed ? "disabled" : ""} class="px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-sm transition ${alreadyPlayed ? "bg-slate-200 text-slate-500 cursor-not-allowed" : "bg-sky-600 hover:bg-sky-700 text-white"}">
-              ${alreadyPlayed ? "🔒 Sudah Diputar (1/1)" : "▶ Putar Audio (1×)"}
-            </button>
+            ${errMsg && showEmergencyTranscript && scriptLines.length > 0 ? `
+              <div class="p-3 rounded-lg bg-white border border-amber-200 text-xs text-slate-800 space-y-1.5 max-h-48 overflow-y-auto">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">Transkrip Darurat (Audio Perangkat Tidak Tersedia)</p>
+                ${scriptLines.map((ln) => `<p><strong class="text-slate-950">${esc(ln.speaker)}:</strong> ${esc(ln.text)}</p>`).join("")}
+              </div>
+            ` : ""}
           </div>
-        ` : ""}
+          `;
+        })() : ""}
 
         <!-- Prompt -->
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm sm:text-base font-bold text-slate-900 leading-relaxed">
@@ -521,7 +569,7 @@
             return `
               <button data-sim-opt="${idx}" type="button" class="w-full text-left px-4 py-3.5 rounded-xl border text-xs sm:text-sm transition flex items-center gap-3 ${selected ? "bg-indigo-50 border-indigo-500 text-indigo-950 font-extrabold ring-2 ring-indigo-500/20" : "bg-white border-slate-300 hover:border-indigo-400 hover:bg-slate-50 text-slate-800"}">
                 <span class="w-5 h-5 rounded-full border flex items-center justify-center text-[11px] font-extrabold shrink-0 ${selected ? "bg-indigo-600 border-indigo-600 text-white" : "border-slate-300 text-slate-400"}">${selected ? "✓" : String.fromCharCode(65 + idx)}</span>
-                <span>${esc(opt)}</span>
+                <span>${esc(String(opt || "").replace(/^\([A-D]\)\s*/i, ""))}</span>
               </button>
             `;
           }).join("")}
@@ -640,25 +688,86 @@
       };
     }
 
+    const btnToggleTr = document.getElementById("btn-sim-toggle-transcript");
+    if (btnToggleTr) {
+      btnToggleTr.onclick = () => {
+        sim.transcriptOpen[q.id] = !sim.transcriptOpen[q.id];
+        renderSimulationView();
+      };
+    }
+
     const btnPlay = document.getElementById("btn-sim-play-audio");
-    const statusEl = document.getElementById("sim-lis-status");
     if (btnPlay && !sim.playedOnce[q.id]) {
       btnPlay.onclick = () => {
-        sim.playedOnce[q.id] = true;
+        if (!global.TOEFLListening) return;
+        const activeQId = q.id;
+        const playTalkWithQuestion = !!(q.talkId && !sim.playedTalks[q.talkId]);
+        const playOnlyQuestion = !!(q.talkId && sim.playedTalks[q.talkId] && q.questionText);
+        let payload = q;
+        if (playOnlyQuestion) {
+          payload = { ...q, audioUrl: "", audioSrc: "", script: [{ speaker: "Narrator", voice: "narrator", s: "N", text: q.questionText }] };
+        } else if (playTalkWithQuestion && q.questionText && Array.isArray(q.script) && q.script.length > 0) {
+          const lastText = String(q.script[q.script.length - 1].text || q.script[q.script.length - 1].t || "").trim();
+          if (lastText.toLowerCase() !== q.questionText.toLowerCase()) {
+            payload = {
+              ...q,
+              script: [...q.script, { speaker: "Narrator", voice: "narrator", s: "N", text: "Question. " + q.questionText }]
+            };
+          }
+        }
+
+        sim.playedOnce[activeQId] = true;
+        if (playTalkWithQuestion && q.talkId) sim.playedTalks[q.talkId] = true;
+        delete sim.audioErrorMsg[activeQId];
+        sim.playingQId = activeQId;
+        sim.activeAudioStatus = "Memulai pemutaran audio...";
         btnPlay.disabled = true;
         btnPlay.className = "px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-sm bg-slate-200 text-slate-500 cursor-not-allowed";
         btnPlay.textContent = "🔊 Sedang Diputar...";
-        global.TOEFLListening.playItem(q, {
+        const stInit = document.getElementById("sim-lis-status");
+        if (stInit) {
+          stInit.className = "text-[11px] text-sky-800";
+          stInit.textContent = sim.activeAudioStatus;
+        }
+
+        global.TOEFLListening.playItem(payload, {
           rate: 1.0,
           onSpeakerChange: (spk) => {
-            if (statusEl && spk) statusEl.textContent = `Sedang berbicara: ${spk}...`;
+            if (!spk || sim.playingQId !== activeQId) return;
+            sim.activeAudioStatus = `Sedang berbicara: ${spk}...`;
+            const curSec = sim.sections[sim.sectionIndex];
+            const curQ = curSec && curSec.questions[sim.qIndex];
+            if (curQ && curQ.id === activeQId) {
+              const st = document.getElementById("sim-lis-status");
+              if (st) st.textContent = sim.activeAudioStatus;
+            }
           },
           onEnd: () => {
-            btnPlay.textContent = "🔒 Sudah Diputar (1/1)";
-            if (statusEl) statusEl.textContent = "Rekaman selesai diputar (1/1). Pilih jawaban terbaikmu lalu klik Soal Berikutnya.";
+            if (sim.playingQId === activeQId) {
+              sim.playingQId = null;
+              sim.activeAudioStatus = "";
+            }
+            const curSec = sim.sections[sim.sectionIndex];
+            const curQ = curSec && curSec.questions[sim.qIndex];
+            if (curQ && curQ.id === activeQId) {
+              const b = document.getElementById("btn-sim-play-audio");
+              const st = document.getElementById("sim-lis-status");
+              if (b) b.textContent = "🔒 Sudah Diputar (1/1)";
+              if (st) st.textContent = "Rekaman selesai diputar (1/1). Pilih jawaban terbaikmu lalu klik Soal Berikutnya.";
+            }
           },
           onError: (m) => {
-            if (statusEl) statusEl.textContent = m;
+            // Refund 1x play lock & talk lock so user isn't permanently locked out on failure
+            delete sim.playedOnce[activeQId];
+            if (playTalkWithQuestion && q.talkId) delete sim.playedTalks[q.talkId];
+            sim.playingQId = null;
+            sim.activeAudioStatus = "";
+            sim.audioErrorMsg[activeQId] = m || "Audio gagal diputar di browser ini.";
+            const curSec = sim.sections[sim.sectionIndex];
+            const curQ = curSec && curSec.questions[sim.qIndex];
+            if (curQ && curQ.id === activeQId) {
+              renderSimulationView();
+            }
           }
         });
       };
@@ -674,7 +783,7 @@
     const btnPrev = document.getElementById("btn-sim-prev-q");
     if (btnPrev && !isListening && sim.qIndex > 0) {
       btnPrev.onclick = () => {
-        if (global.TOEFLListening) global.TOEFLListening.stopAudio();
+        sim.playingQId = null; sim.activeAudioStatus = ""; if (global.TOEFLListening) global.TOEFLListening.stopAudio();
         sim.qIndex -= 1;
         renderSimulationView();
       };
@@ -683,7 +792,7 @@
     const btnNext = document.getElementById("btn-sim-next-q");
     if (btnNext) {
       btnNext.onclick = () => {
-        if (global.TOEFLListening) global.TOEFLListening.stopAudio();
+        sim.playingQId = null; sim.activeAudioStatus = ""; if (global.TOEFLListening) global.TOEFLListening.stopAudio();
         if (sim.qIndex < sec.questions.length - 1) {
           sim.qIndex += 1;
           renderSimulationView();
@@ -715,7 +824,7 @@
     if (!isListening) {
       document.querySelectorAll("[data-sim-jump]").forEach((btn) => {
         btn.onclick = () => {
-          if (global.TOEFLListening) global.TOEFLListening.stopAudio();
+          sim.playingQId = null; sim.activeAudioStatus = ""; if (global.TOEFLListening) global.TOEFLListening.stopAudio();
           sim.qIndex = parseInt(btn.getAttribute("data-sim-jump"), 10);
           renderSimulationView();
         };
